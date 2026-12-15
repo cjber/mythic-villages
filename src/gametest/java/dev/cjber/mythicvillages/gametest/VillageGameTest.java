@@ -230,13 +230,43 @@ public final class VillageGameTest implements FabricGameTest {
     helper.assertTrue(
         placedOrigin != null, culture + " village structure did not generate near " + request);
 
-    // Prepare a chunk-aligned spot for a direct template placement to check entities.
+    // Build a flat platform in the sky for a direct template placement so terrain
+    // and vanilla mobs cannot affect the villager and guardian checks.
     int directX = (request.getX() >> 4) << 4;
     int directZ = ((request.getZ() + 40) >> 4) << 4;
-    int directY = findGround(level, directX, directZ);
-    BlockPos origin = new BlockPos(directX, directY, directZ);
+    BlockPos origin = new BlockPos(directX, 100, directZ);
     loadChunks(level, origin);
-    AABB box = new AABB(origin).expandTowards(17.0, 11.0, 17.0).inflate(5.0);
+    var platformSource =
+        level
+            .getServer()
+            .createCommandSourceStack()
+            .withLevel(level)
+            .withPosition(origin.getCenter())
+            .withSuppressedOutput();
+    for (String command :
+        new String[] {
+          "fill "
+              + (directX - 8)
+              + " 100 "
+              + (directZ - 8)
+              + " "
+              + (directX + 25)
+              + " 100 "
+              + (directZ + 25)
+              + " minecraft:stone",
+          "fill "
+              + (directX - 8)
+              + " 101 "
+              + (directZ - 8)
+              + " "
+              + (directX + 25)
+              + " 125 "
+              + (directZ + 25)
+              + " minecraft:air"
+        }) {
+      level.getServer().getCommands().performPrefixedCommand(platformSource, command);
+    }
+    AABB box = new AABB(origin).expandTowards(17.0, 11.0, 17.0).inflate(2.0);
     return new VillagePlacement(culture, origin, box);
   }
 
@@ -316,15 +346,6 @@ public final class VillageGameTest implements FabricGameTest {
       }
     }
     return null;
-  }
-
-  private static int findGround(ServerLevel level, int x, int z) {
-    for (int y = 64; y >= level.getMinBuildHeight(); y--) {
-      if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) {
-        return y;
-      }
-    }
-    return 64;
   }
 
   private static List<MerchantOffer> offersAtLevel(
