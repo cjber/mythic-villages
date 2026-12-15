@@ -87,6 +87,10 @@ public class MythicQuadrupedModel<T extends AbstractMythicCreature> extends Hier
       }
       case SPHINX -> {
         parts.addOrReplaceChild(
+            "tail",
+            CubeListBuilder.create().texOffs(48, 40).addBox(-1.5f, -3, 0, 3, 10, 3),
+            PartPose.offsetAndRotation(0, 8, bodyLength / 2.0f, 0.9f, 0, 0));
+        parts.addOrReplaceChild(
             "right_wing",
             CubeListBuilder.create().texOffs(0, 44).addBox(-1, -10, 0, 2, 12, 12),
             PartPose.offsetAndRotation(-bodyWidth / 2.0f - 1.0f, 9, 0, 0, 0, -0.45f));

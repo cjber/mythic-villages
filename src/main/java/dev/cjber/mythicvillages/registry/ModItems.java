@@ -10,7 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
@@ -68,24 +67,22 @@ public final class ModItems {
       ITEMS.put(culture, new CultureItems(currency, weapon, trophy, spawnEgg));
     }
 
-    CreativeModeTab tab =
-        Registry.register(
-            BuiltInRegistries.CREATIVE_MODE_TAB,
-            MythicVillages.id("items"),
-            FabricItemGroup.builder()
-                .title(Component.translatable("itemGroup.mythicvillages"))
-                .icon(() -> new ItemStack(currency(Culture.HELLENIC)))
-                .displayItems((parameters, output) -> {
-                  for (Culture culture : Culture.values()) {
-                    output.accept(currency(culture));
-                    output.accept(weapon(culture));
-                    output.accept(trophy(culture));
-                    output.accept(spawnEgg(culture));
-                    output.accept(ModBlocks.stall(culture));
-                  }
-                })
-                .build());
-    MythicVillages.LOGGER.debug("Registered creative tab {}", tab);
+    Registry.register(
+        BuiltInRegistries.CREATIVE_MODE_TAB,
+        MythicVillages.id("items"),
+        FabricItemGroup.builder()
+            .title(Component.translatable("itemGroup.mythicvillages"))
+            .icon(() -> new ItemStack(currency(Culture.HELLENIC)))
+            .displayItems((parameters, output) -> {
+              for (Culture culture : Culture.values()) {
+                output.accept(currency(culture));
+                output.accept(weapon(culture));
+                output.accept(trophy(culture));
+                output.accept(spawnEgg(culture));
+                output.accept(ModBlocks.stall(culture));
+              }
+            })
+            .build());
   }
 
   private static int spawnEggColor(Culture culture) {

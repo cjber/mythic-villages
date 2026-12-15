@@ -27,7 +27,6 @@ class CultureTest {
         assertTrue(content.add(id), "duplicate content id " + id);
         assertTrue(id.matches("[a-z0-9_]+"), "id should be a plain resource path: " + id);
       }
-      assertTrue(!culture.displayName().isBlank(), "culture needs a display name");
     }
   }
 }

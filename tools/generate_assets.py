@@ -177,6 +177,30 @@ def entity_texture(
     return img
 
 
+def profession_texture(robe: tuple[int, int, int], trim: tuple[int, int, int], skin: tuple[int, int, int]) -> Image.Image:
+    """A 64x64 villager profession skin in the culture colours."""
+    img = Image.new("RGBA", (64, 64), skin + (255,))
+    d = ImageDraw.Draw(img)
+    # Head band, face and brow.
+    d.rectangle((0, 0, 32, 8), fill=trim + (255,))
+    d.rectangle((4, 8, 28, 30), fill=skin + (255,))
+    d.rectangle((8, 14, 12, 17), fill=(255, 255, 255, 255))
+    d.rectangle((20, 14, 24, 17), fill=(255, 255, 255, 255))
+    d.rectangle((10, 15, 11, 16), fill=(40, 40, 60, 255))
+    d.rectangle((21, 15, 22, 16), fill=(40, 40, 60, 255))
+    d.rectangle((14, 22, 18, 26), fill=trim + (255,))
+    # Body and robe.
+    d.rectangle((32, 8, 63, 31), fill=robe + (255,))
+    d.rectangle((36, 12, 59, 20), fill=trim + (255,))
+    d.rectangle((44, 12, 51, 31), fill=robe + (255,))
+    # Arms and legs.
+    d.rectangle((0, 32, 31, 63), fill=robe + (255,))
+    d.rectangle((32, 32, 63, 63), fill=robe + (255,))
+    d.rectangle((0, 52, 31, 63), fill=trim + (255,))
+    d.rectangle((32, 52, 63, 63), fill=trim + (255,))
+    return img
+
+
 def make_icon() -> Image.Image:
     img = Image.new("RGBA", (400, 400), (28, 36, 58, 255))
     d = ImageDraw.Draw(img)
@@ -258,6 +282,23 @@ def main() -> None:
             "textures",
             "entity",
             f"{name}.png",
+        )
+
+    professions = {
+        "hellenic": ((86, 132, 210), (232, 196, 90), (236, 200, 170)),
+        "norse": ((108, 76, 52), (190, 204, 214), (236, 200, 170)),
+        "egyptian": ((60, 140, 130), (228, 170, 54), (224, 184, 140)),
+        "japanese": ((186, 66, 62), (236, 226, 214), (236, 200, 170)),
+    }
+    for culture, (robe, trim, skin) in professions.items():
+        save(
+            profession_texture(robe, trim, skin),
+            ASSETS,
+            "textures",
+            "entity",
+            "villager",
+            "profession",
+            f"{culture}.png",
         )
 
     icon = make_icon()

@@ -24,6 +24,13 @@ Mythic Villages is a Fabric mod for Minecraft 1.21.1 that adds villages inspired
 - **Creatures**: Minotaur (tough and armored), Fenrir (fast and fire immune), Sphinx (weakens what it hits), Kitsune (fire immune, sometimes teleports when hurt). Each drops its trophy and a chance of its coin. Spawn eggs are in the Mythic Villages creative tab.
 - **Items**: all coins, weapons, trophies, spawn eggs, stall blocks and the creative tab appear under `mythicvillages`.
 
+## Screenshots
+
+| Hellenic village | Norse village | Egyptian village | Japanese village |
+|---|---|---|---|
+| ![Hellenic village](docs/screenshots/hellenic-village.png) | ![Norse village](docs/screenshots/norse-village.png) | ![Egyptian village](docs/screenshots/egyptian-village.png) | ![Japanese village](docs/screenshots/japanese-village.png) |
+| ![Minotaur](docs/screenshots/hellenic-guardian.png) | ![Fenrir](docs/screenshots/norse-guardian.png) | ![Sphinx](docs/screenshots/egyptian-guardian.png) | ![Kitsune](docs/screenshots/japanese-guardian.png) |
+
 ## Install
 
 Needs Minecraft 1.21.1 with [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). Put the jar from `build/libs` in your `mods` folder.

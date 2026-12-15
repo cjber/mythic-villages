@@ -3,7 +3,6 @@ package dev.cjber.mythicvillages.client;
 import dev.cjber.mythicvillages.MythicVillages;
 import dev.cjber.mythicvillages.culture.Culture;
 import dev.cjber.mythicvillages.entity.AbstractMythicCreature;
-import dev.cjber.mythicvillages.registry.ModBlocks;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -13,7 +12,10 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -22,14 +24,12 @@ import net.minecraft.world.phys.AABB;
  */
 public final class ScreenshotMode {
   private static final int CULTURE_SPACING = 48;
+  private static final int DEMO_Z = 192;
   private static boolean enabled;
   private static int state;
   private static int ticks;
   private static int cultureIndex;
   private static int stage;
-  private static int baseX;
-  private static int baseY;
-  private static int baseZ;
   private static int originX;
   private static int originY;
   private static int originZ;
@@ -48,7 +48,10 @@ public final class ScreenshotMode {
     switch (state) {
       case 0 -> {
         // Wait for the title screen, then open the prepared flat demo world.
-        if (ticks > 60 && client.screen != null && client.level == null) {
+        if (ticks > 60
+            && client.screen != null
+            && client.getOverlay() == null
+            && client.level == null) {
           client
               .createWorldOpenFlows()
               .openWorld(
@@ -63,9 +66,6 @@ public final class ScreenshotMode {
       }
       case 1 -> {
         if (client.player != null && client.level != null) {
-          baseX = (int) Math.floor(client.player.getX()) - 8;
-          baseY = (int) Math.floor(client.player.getY()) - 1;
-          baseZ = (int) Math.floor(client.player.getZ()) - 8;
           state = 2;
           ticks = 0;
           cultureIndex = 0;
@@ -102,7 +102,7 @@ public final class ScreenshotMode {
       runCloseUp(server, culture);
       stage = 3;
       ticks = 0;
-    } else if (stage == 3 && ticks >= 80) {
+    } else if (stage == 3 && ticks >= 30) {
       Screenshot.grab(
           client.gameDirectory,
           culture.id() + "-guardian.png",
@@ -124,71 +124,111 @@ public final class ScreenshotMode {
   private static void runSetup(IntegratedServer server, Culture culture, int index) {
     server.execute(() -> {
       ServerLevel level = server.overworld();
-      int requestX = baseX + index * CULTURE_SPACING;
-      int requestZ = baseZ;
-      for (int dz = -1; dz <= 1; dz++) {
-        for (int dx = -1; dx <= 1; dx++) {
-          int chunkX = (requestX + 8) >> 4;
-          int chunkZ = (requestZ + 8) >> 4;
+      int cellX = -8 + index * CULTURE_SPACING;
+      int cellZ = DEMO_Z;
+      int groundY = findGround(level, cellX, cellZ);
+      int chunkX = cellX >> 4;
+      int chunkZ = cellZ >> 4;
+      for (int dz = -1; dz <= 2; dz++) {
+        for (int dx = -1; dx <= 2; dx++) {
           level.getChunk(chunkX + dx, chunkZ + dz);
         }
       }
       for (String command :
           new String[] {
             "gamemode spectator @a",
+            "difficulty normal",
             "time set noon",
             "weather clear",
             "gamerule doDaylightCycle false",
             "gamerule doWeatherCycle false",
             "gamerule doMobSpawning false",
             "kill @e[type=!player]",
-            "place structure mythicvillages:"
-                + culture.villageStructureId()
+            "fill "
+                + (cellX - 4)
                 + " "
-                + requestX
+                + (groundY + 1)
                 + " "
-                + baseY
+                + (cellZ - 4)
                 + " "
-                + requestZ
+                + (cellX + 21)
+                + " "
+                + (groundY + 24)
+                + " "
+                + (cellZ + 21)
+                + " minecraft:air",
+            "fill "
+                + (cellX - 4)
+                + " "
+                + groundY
+                + " "
+                + (cellZ - 4)
+                + " "
+                + (cellX + 21)
+                + " "
+                + groundY
+                + " "
+                + (cellZ + 21)
+                + " minecraft:grass_block"
           }) {
         runCommand(server, level, command);
       }
-      BlockPos origin = findOrigin(level, culture, requestX, requestZ);
-      if (origin == null) {
-        MythicVillages.LOGGER.error("Culture {} village did not place", culture.id());
+      StructureTemplate template =
+          level
+              .getStructureManager()
+              .get(MythicVillages.id(culture.id() + "_village/start"))
+              .orElse(null);
+      if (template == null) {
+        MythicVillages.LOGGER.error("Missing template for {}", culture.id());
         return;
       }
-      originX = origin.getX();
-      originY = origin.getY();
-      originZ = origin.getZ();
+      BlockPos origin = new BlockPos(cellX, groundY, cellZ);
+      boolean placed =
+          template.placeInWorld(
+              level,
+              origin,
+              origin,
+              new StructurePlaceSettings().setMirror(Mirror.NONE).setRotation(Rotation.NONE),
+              level.getRandom(),
+              2);
+      if (!placed) {
+        MythicVillages.LOGGER.error("Could not place template for {}", culture.id());
+        return;
+      }
+      originX = cellX;
+      originY = groundY;
+      originZ = cellZ;
+      AABB creatureBox =
+          new AABB(originX, originY, originZ, originX + 17, originY + 11, originZ + 17)
+              .inflate(2.0);
+      for (AbstractMythicCreature creature :
+          level.getEntitiesOfClass(AbstractMythicCreature.class, creatureBox)) {
+        creature.setNoAi(true);
+        creature.setYRot(0.0f);
+        creature.setYBodyRot(0.0f);
+        creature.setYHeadRot(0.0f);
+      }
       String look =
           String.format(
               Locale.ROOT,
               "tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f",
-              originX + 23.0,
-              originY + 12.0,
-              originZ + 23.0,
               originX + 8.5,
-              originY + 2.0,
+              originY + 10.0,
+              originZ + 25.0,
+              originX + 8.5,
+              originY + 2.5,
               originZ + 8.5);
       runCommand(server, level, look);
     });
   }
 
-  private static BlockPos findOrigin(
-      ServerLevel level, Culture culture, int requestX, int requestZ) {
-    Block stallBlock = ModBlocks.stall(culture);
-    for (int dx = -16; dx <= 16; dx++) {
-      for (int dz = -16; dz <= 16; dz++) {
-        for (int dy = -16; dy <= 4; dy++) {
-          BlockPos candidate = new BlockPos(requestX + dx, baseY + dy, requestZ + dz);
-          if (level.getBlockState(candidate).is(stallBlock)) {
-            return candidate.offset(-8, 0, -8);
-          }
-        }
+  private static int findGround(ServerLevel level, int x, int z) {
+    for (int y = 64; y >= level.getMinBuildHeight(); y--) {
+      if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) {
+        return y;
       }
     }
-    return null;
+    return 64;
   }
 
   private static void runCloseUp(IntegratedServer server, Culture culture) {
@@ -214,10 +254,10 @@ public final class ScreenshotMode {
         dirZ = 1.0;
         length = 1.0;
       }
-      double cameraX = creature.getX() + dirX / length * 5.0;
-      double cameraY = creature.getY() + 2.2;
-      double cameraZ = creature.getZ() + dirZ / length * 5.0;
-      double lookY = creature.getY() + creature.getBbHeight() * 0.65;
+      double cameraX = creature.getX() + dirX / length * 4.0;
+      double cameraY = creature.getY() - 1.0;
+      double cameraZ = creature.getZ() + dirZ / length * 4.0;
+      double lookY = creature.getY() + creature.getBbHeight() * 0.55;
       String command =
           String.format(
               Locale.ROOT,
