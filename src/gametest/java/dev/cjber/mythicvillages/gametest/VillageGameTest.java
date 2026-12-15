@@ -37,7 +37,7 @@ import net.minecraft.world.phys.AABB;
 public final class VillageGameTest implements FabricGameTest {
   public VillageGameTest() {}
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages")
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_content")
   public static void allCulturesHaveDistinctRegisteredContent(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     Set<Item> currencies = new HashSet<>();
@@ -97,7 +97,8 @@ public final class VillageGameTest implements FabricGameTest {
       List<MerchantOffer> apprenticeOffers = offersAtLevel(level, profession, 2);
       assertHasOffer(apprenticeOffers, trophy, Items.EMERALD, culture + " does not buy its trophy");
       List<MerchantOffer> journeymanOffers = offersAtLevel(level, profession, 3);
-      assertHasOffer(journeymanOffers, Items.EMERALD, trophy, culture + " does not sell its trophy");
+      assertHasOffer(
+          journeymanOffers, Items.EMERALD, trophy, culture + " does not sell its trophy");
     }
     assertTrue(currencies.size() == 4, "currencies are not unique per culture");
     assertTrue(weapons.size() == 4, "weapons are not unique per culture");
@@ -105,7 +106,7 @@ public final class VillageGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages")
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_sphinx")
   public static void sphinxWeakensItsTarget(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
@@ -124,7 +125,7 @@ public final class VillageGameTest implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages")
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_drops")
   public static void mythicCreatureDropsItsCultureTrophy(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     for (Culture culture : Culture.values()) {
@@ -150,36 +151,40 @@ public final class VillageGameTest implements FabricGameTest {
     assertTrue(droppedTrophy, culture + " creature did not drop its trophy");
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages")
-  public static void hellenicVillageGenerates(GameTestHelper helper) {
-    verifyVillage(helper, Culture.HELLENIC);
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_villages")
+  public static void allVillagesGenerate(GameTestHelper helper) {
+    int index = 0;
+    for (Culture culture : Culture.values()) {
+      verifyVillage(helper, culture, index * 48);
+      index++;
+    }
+    helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages")
-  public static void norseVillageGenerates(GameTestHelper helper) {
-    verifyVillage(helper, Culture.NORSE);
-  }
-
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages")
-  public static void egyptianVillageGenerates(GameTestHelper helper) {
-    verifyVillage(helper, Culture.EGYPTIAN);
-  }
-
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages")
-  public static void japaneseVillageGenerates(GameTestHelper helper) {
-    verifyVillage(helper, Culture.JAPANESE);
-  }
-
-  private static void verifyVillage(GameTestHelper helper, Culture culture) {
+  private static void verifyVillage(GameTestHelper helper, Culture culture, int offsetX) {
     ServerLevel level = helper.getLevel();
-    BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
+    BlockPos origin = helper.absolutePos(new BlockPos(4 + offsetX, 2, 4));
+    assertTrue(
+        level
+            .registryAccess()
+            .registryOrThrow(Registries.STRUCTURE)
+            .containsKey(
+                ResourceKey.create(
+                    Registries.STRUCTURE, MythicVillages.id(culture.villageStructureId()))),
+        culture + " village structure is not registered");
+    int chunkX = origin.getX() >> 4;
+    int chunkZ = origin.getZ() >> 4;
+    for (int dz = -1; dz <= 1; dz++) {
+      for (int dx = -1; dx <= 1; dx++) {
+        level.getChunk(chunkX + dx, chunkZ + dz);
+      }
+    }
     var source =
         level
             .getServer()
             .createCommandSourceStack()
             .withLevel(level)
-            .withPosition(origin.getCenter())
-            .withSuppressedOutput();
+            .withPosition(origin.getCenter());
     level
         .getServer()
         .getCommands()
@@ -194,34 +199,38 @@ public final class VillageGameTest implements FabricGameTest {
                 + " "
                 + origin.getZ());
 
-    // The stall is at (8, 0, 8) in every template. Find the placed template origin
-    // in case the jigsaw start piece snaps vertically to the terrain heightmap.
-    BlockPos stall = null;
-    for (int dx = -8; dx <= 8 && stall == null; dx++) {
-      for (int dz = -8; dz <= 8 && stall == null; dz++) {
-        for (int dy = -8; dy <= 8 && stall == null; dy++) {
+    // Find the placed template origin; /place structure snaps the start to a
+    // chunk boundary and the terrain heightmap near the requested position.
+    BlockPos placedOrigin = null;
+    for (int dx = -32; dx <= 32 && placedOrigin == null; dx++) {
+      for (int dz = -32; dz <= 32 && placedOrigin == null; dz++) {
+        for (int dy = -40; dy <= 20 && placedOrigin == null; dy++) {
           BlockPos candidate = origin.offset(dx, dy, dz);
-          if (level.getBlockState(candidate).is(ModBlocks.stall(culture))) {
-            stall = candidate;
+          if (level.getBlockState(candidate.offset(8, 0, 8)).is(ModBlocks.stall(culture))) {
+            placedOrigin = candidate;
           }
         }
       }
     }
-    assertTrue(stall != null, culture + " village has no culture stall near " + origin);
-    BlockPos placedOrigin = stall.offset(-8, 0, -8);
+    assertTrue(placedOrigin != null, culture + " village did not place near " + origin);
+    // The stall is at (8, 0, 8) in every template.
     assertTrue(
-        placedOrigin.distSqr(origin) <= 16,
-        culture + " village landed far from the requested origin: " + placedOrigin);
+        level.getBlockState(placedOrigin.offset(8, 0, 8)).is(ModBlocks.stall(culture)),
+        culture + " village has no culture stall at its plaza");
     // The foundation covers the full 17x17 footprint.
-    assertTrue(
-        !level.getBlockState(placedOrigin).isAir(),
-        culture + " village has no foundation");
-    // The roof of the north-west house is at (1, 5, 1).
-    assertTrue(
-        !level.getBlockState(placedOrigin.offset(1, 5, 1)).isAir(),
-        culture + " village house has no roof");
+    assertTrue(!level.getBlockState(placedOrigin).isAir(), culture + " village has no foundation");
+    // The template can rotate, so count roof blocks across the 17x17 layer at y=5.
+    int roofBlocks = 0;
+    for (int x = 0; x < 17; x++) {
+      for (int z = 0; z < 17; z++) {
+        if (!level.getBlockState(placedOrigin.offset(x, 5, z)).isAir()) {
+          roofBlocks++;
+        }
+      }
+    }
+    assertTrue(roofBlocks > 40, culture + " village has too few roof blocks: " + roofBlocks);
 
-    AABB box = new AABB(origin).inflate(20.0, 12.0, 20.0);
+    AABB box = new AABB(placedOrigin).expandTowards(17.0, 11.0, 17.0).inflate(1.5);
     List<Villager> villagers = level.getEntitiesOfClass(Villager.class, box);
     long cultureVillagers =
         villagers.stream()
@@ -239,7 +248,6 @@ public final class VillageGameTest implements FabricGameTest {
     assertTrue(
         cultureCreatures == 1,
         culture + " village should have one guardian, found " + cultureCreatures);
-    helper.succeed();
   }
 
   private static List<MerchantOffer> offersAtLevel(
