@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "mythicvillages-gametest",
+	"version": "1.0.0",
+	"name": "Mythic Villages game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"dev.cjber.mythicvillages.gametest.VillageGameTest"
+		]
+	},
+	"depends": {
+		"mythicvillages": "*"
+	}
+}
