@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "mythicvillages",
+	"version": "${version}",
+	"name": "Mythic Villages",
+	"description": "Villages inspired by real-world cultures, each with its own architecture, trades, custom items and mythic creature.",
+	"authors": ["cjber"],
+	"contact": {
+		"homepage": "https://peon.gg/requests/335",
+		"sources": "https://github.com/cjber/mythic-villages",
+		"issues": "https://github.com/cjber/mythic-villages/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/mythicvillages/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.cjber.mythicvillages.MythicVillages"],
+		"client": ["dev.cjber.mythicvillages.client.MythicVillagesClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
