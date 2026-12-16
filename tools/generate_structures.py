@@ -180,9 +180,9 @@ def build_village(culture_id: str, palette: dict, variant: int) -> tuple[dict, l
             for z in range(oz + 1, oz + 4):
                 put(x, 6, z, palette["accent"])
         if door_side == "south":
-            chest(ox + 1, 1, oz + 1)
+            chest(ox + 1, 2, oz + 1)
         else:
-            chest(ox + 3, 1, oz + 3)
+            chest(ox + 3, 2, oz + 3)
 
     # Shrine along the north edge in the first layout, south edge in the second.
     shrine_z = 1 if variant == 0 else 12

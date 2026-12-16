@@ -13,6 +13,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Config file at `config/mythicvillages.json` for guardian health, guardian damage and coin drop chance.
 - Village merchants and guardians now use translated names.
 
+### Fixed
+
+- Village supply chests sit on the house floor instead of sunk into it.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

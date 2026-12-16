@@ -2,7 +2,7 @@
 
 Mythic Villages adds four villages inspired by real-world cultures to Minecraft 1.21.1. Each culture has its own architecture, merchants, coin, weapon, trophy and mythic guardian.
 
-![Hellenic village with its market stall, shrine and Minotaur guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-village.png)
+![Hellenic villages in both layouts](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-layouts.png)
 
 A Hellenic village with its market stall, houses and Minotaur guardian.
 
@@ -50,34 +50,35 @@ Minecraft 1.21.1 Java Edition with Fabric Loader 0.20.1 or later and Fabric API.
 
 ## Screenshots
 
-![Hellenic village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-village.png)
+![Hellenic village layouts](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-layouts.png)
 
-A Hellenic village with its plaza, market stall and shrine.
+Hellenic villages in both layouts, shrine at the north edge on the left and the south edge on the right.
 
 ![Minotaur guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-guardian.png)
 
-The Minotaur on the Hellenic shrine plinth.
+The Minotaur standing on the Hellenic shrine plinth.
 
-![Norse village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/norse-village.png)
+![Norse village layouts](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/norse-layouts.png)
 
-A Norse village with its spruce hall and stone path.
+Norse villages in both layouts, with spruce halls and stone paths.
 
 ![Fenrir guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/norse-guardian.png)
 
 Fenrir guarding the Norse shrine.
 
-![Egyptian village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/egyptian-village.png)
+![Norse supply chest](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/norse-supply-chest.png)
 
-An Egyptian village with sandstone walls and an orange awning.
+A supply chest on the floor of a Norse house.
+
+![Egyptian village layouts](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/egyptian-layouts.png)
+
+Egyptian villages in both layouts, with sandstone walls and orange awnings.
 
 ![Sphinx guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/egyptian-guardian.png)
 
-The Sphinx guarding the Egyptian shrine.
-
-![Japanese village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/japanese-village.png)
-
-A Japanese village with white walls and a dark tiled roof.
+The Sphinx on its gold plinth in the Egyptian shrine.
 
 ![Kitsune guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/japanese-guardian.png)
 
 The Kitsune guarding the Japanese shrine.
+

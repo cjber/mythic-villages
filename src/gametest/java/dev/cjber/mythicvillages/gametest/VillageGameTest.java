@@ -572,7 +572,7 @@ public final class VillageGameTest implements FabricGameTest {
           culture + " house has no doorway");
       int chestX = doorSouth ? ox + 1 : ox + 3;
       int chestZ = doorSouth ? oz + 1 : oz + 3;
-      var blockEntity = level.getBlockEntity(origin.offset(chestX, 1, chestZ));
+      var blockEntity = level.getBlockEntity(origin.offset(chestX, 2, chestZ));
       helper.assertTrue(
           blockEntity instanceof ChestBlockEntity,
           culture + " house has no supply chest at " + chestX + "," + chestZ);

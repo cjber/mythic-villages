@@ -7,7 +7,7 @@ Mythic Villages adds four villages inspired by real-world cultures to Minecraft 
 [![CI](https://github.com/cjber/mythic-villages/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mythic-villages/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/mythic-villages)](https://github.com/cjber/mythic-villages/releases)
 
-![A Hellenic village with its market stall, shrine and Minotaur guardian](docs/screenshots/hellenic-village.png)
+![Hellenic villages in both layouts](docs/screenshots/hellenic-layouts.png)
 
 A Hellenic village with its paved plaza, market stall, houses and Minotaur guardian.
 
@@ -69,33 +69,33 @@ Works in singleplayer and on dedicated Fabric servers. Install the mod on both t
 
 ## Screenshots
 
-![Hellenic village](docs/screenshots/hellenic-village.png)
+![Hellenic village layouts](docs/screenshots/hellenic-layouts.png)
 
-A Hellenic village with its plaza, market stall, houses and shrine.
+Hellenic villages in both layouts, shrine at the north edge on the left and the south edge on the right.
 
 ![Minotaur guardian](docs/screenshots/hellenic-guardian.png)
 
 The Minotaur standing on the Hellenic shrine plinth.
 
-![Norse village](docs/screenshots/norse-village.png)
+![Norse village layouts](docs/screenshots/norse-layouts.png)
 
-A Norse village with its spruce hall and stone path.
+Norse villages in both layouts, with spruce halls and stone paths.
 
 ![Fenrir guardian](docs/screenshots/norse-guardian.png)
 
 Fenrir guarding the Norse shrine.
 
-![Egyptian village](docs/screenshots/egyptian-village.png)
+![Norse supply chest](docs/screenshots/norse-supply-chest.png)
 
-An Egyptian village with sandstone walls and an orange awning.
+A supply chest on the floor of a Norse house.
+
+![Egyptian village layouts](docs/screenshots/egyptian-layouts.png)
+
+Egyptian villages in both layouts, with sandstone walls and orange awnings.
 
 ![Sphinx guardian](docs/screenshots/egyptian-guardian.png)
 
-The Sphinx guarding the Egyptian shrine.
-
-![Japanese village](docs/screenshots/japanese-village.png)
-
-A Japanese village with white walls and a dark tiled roof.
+The Sphinx on its gold plinth in the Egyptian shrine.
 
 ![Kitsune guardian](docs/screenshots/japanese-guardian.png)
 
