@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generates the village structure templates (NBT) for Mythic Villages.
 
-Each culture gets one deterministic village template: a paved plaza, two houses,
-a market stall, a shrine for its mythic creature, villagers with the culture
-profession and one mythic creature. Run from the repository root:
+Each culture gets two village layouts: a paved plaza, two houses, a market
+stall, a shrine for its mythic creature, supply chests, villagers with the
+culture profession and one mythic creature. Run from the repository root:
     python3 tools/generate_structures.py
 """
 
@@ -36,6 +36,7 @@ CULTURES = {
         "accent": "minecraft:light_blue_terracotta",
         "light": "minecraft:sea_lantern",
         "decor": "minecraft:chiseled_quartz_block",
+        "plant": "minecraft:potted_blue_orchid",
         "creature": "mythicvillages:minotaur",
     },
     "norse": {
@@ -47,6 +48,7 @@ CULTURES = {
         "accent": "minecraft:spruce_log",
         "light": "minecraft:lantern",
         "decor": "minecraft:barrel",
+        "plant": "minecraft:potted_fern",
         "creature": "mythicvillages:fenrir",
     },
     "egyptian": {
@@ -58,6 +60,7 @@ CULTURES = {
         "accent": "minecraft:cut_red_sandstone",
         "light": "minecraft:torch",
         "decor": "minecraft:gold_block",
+        "plant": "minecraft:potted_dead_bush",
         "creature": "mythicvillages:sphinx",
     },
     "japanese": {
@@ -69,6 +72,7 @@ CULTURES = {
         "accent": "minecraft:red_terracotta",
         "light": "minecraft:lantern",
         "decor": "minecraft:pink_terracotta",
+        "plant": "minecraft:potted_cherry_sapling",
         "creature": "mythicvillages:kitsune",
     },
 }
@@ -110,12 +114,20 @@ def write_nbt(path: str, root: dict) -> None:
         handle.write(data)
 
 
-def build_village(culture_id: str, palette: dict) -> tuple[dict, list[dict]]:
+def build_village(culture_id: str, palette: dict, variant: int) -> tuple[dict, list[dict]]:
     blocks: dict[tuple[int, int, int], str] = {}
+    block_entities: dict[tuple[int, int, int], dict[str, str]] = {}
 
     def put(x: int, y: int, z: int, block: str) -> None:
         if 0 <= x < SIZE and 0 <= y < HEIGHT and 0 <= z < SIZE:
             blocks[(x, y, z)] = block
+
+    def chest(x: int, y: int, z: int) -> None:
+        put(x, y, z, "minecraft:chest")
+        block_entities[(x, y, z)] = {
+            "id": "minecraft:chest",
+            "LootTable": f"mythicvillages:chests/{culture_id}",
+        }
 
     # Paved foundation, plaza and cross paths.
     for x in range(SIZE):
@@ -139,11 +151,16 @@ def build_village(culture_id: str, palette: dict) -> tuple[dict, list[dict]]:
                 put(x, 4, z, palette["roof"] if (x + z) % 2 == 0 else palette["accent"])
     put(8, 0, 8, f"mythicvillages:{culture_id}_stall")
 
-    # Two houses on opposite corners.
-    for ox, oz in ((1, 1), (11, 11)):
+    # Two houses with a supply chest inside each.
+    if variant == 0:
+        houses = (((1, 1), "south"), ((11, 11), "north"))
+    else:
+        houses = (((11, 1), "south"), ((1, 11), "north"))
+    for (ox, oz), door_side in houses:
         for x in range(ox, ox + 5):
             for z in range(oz, oz + 5):
-                put(x, 1, z, palette["base"] if 1 <= x - ox <= 3 and 1 <= z - oz <= 3 else palette["wall"])
+                interior = 1 <= x - ox <= 3 and 1 <= z - oz <= 3
+                put(x, 1, z, palette["base"] if interior else palette["wall"])
                 for y in range(2, 5):
                     edge = x in (ox, ox + 4) or z in (oz, oz + 4)
                     corner = x in (ox, ox + 4) and z in (oz, oz + 4)
@@ -155,42 +172,53 @@ def build_village(culture_id: str, palette: dict) -> tuple[dict, list[dict]]:
                         put(x, y, z, "minecraft:air")
                 put(x, 5, z, palette["roof"])
         door_x = ox + 2
-        door_z = oz + 4 if oz == 1 else oz
+        door_z = oz + 4 if door_side == "south" else oz
         put(door_x, 1, door_z, "minecraft:air")
         put(door_x, 2, door_z, "minecraft:air")
-        window_z = oz + 4 if oz == 1 else oz
-        put(ox + 3, 3, window_z, palette["light"])
+        put(ox + 3, 3, door_z, palette["light"])
         for x in range(ox + 1, ox + 4):
             for z in range(oz + 1, oz + 4):
                 put(x, 6, z, palette["accent"])
+        if door_side == "south":
+            chest(ox + 1, 1, oz + 1)
+        else:
+            chest(ox + 3, 1, oz + 3)
 
-    # Shrine along the north edge, roofed and open at the front.
+    # Shrine along the north edge in the first layout, south edge in the second.
+    shrine_z = 1 if variant == 0 else 12
     for x in range(6, 11):
-        for z in range(1, 5):
+        for z in range(shrine_z, shrine_z + 4):
             put(x, 0, z, palette["base"])
     for x in range(7, 10):
-        for z in range(2, 4):
+        for z in range(shrine_z + 1, shrine_z + 3):
             put(x, 1, z, palette["decor"])
-    for x, z in ((6, 1), (10, 1), (6, 4), (10, 4)):
+    for x, z in ((6, shrine_z), (10, shrine_z), (6, shrine_z + 3), (10, shrine_z + 3)):
         for y in range(1, 5):
             put(x, y, z, palette["pillar"])
         put(x, 5, z, palette["light"])
     for x in range(6, 11):
-        for z in range(1, 5):
+        for z in range(shrine_z, shrine_z + 4):
             put(x, 5, z, palette["roof"])
-    # The creature stands on top of the plinth.
-    clear_creature_spot = [(8, 2, 3), (8, 3, 3), (8, 4, 3), (9, 2, 3), (9, 3, 3), (9, 4, 3)]
+    for x in (8, 9):
+        for y in range(2, 5):
+            put(x, y, shrine_z + 2, "minecraft:air")
     walking_spot_y = 2
-    for x, y, z in clear_creature_spot:
-        put(x, y, z, "minecraft:air")
 
     # Lamp posts around the plaza corners.
     for x, z in ((4, 4), (12, 4), (4, 12), (12, 12)):
         put(x, 1, z, palette["pillar"])
         put(x, 2, z, palette["light"])
 
+    if variant == 1:
+        for x, z in ((5, 6), (5, 10), (11, 6), (11, 10)):
+            put(x, 1, z, palette["plant"])
+
     entities: list[dict] = []
-    for index, (x, z) in enumerate(((11.5, 8.5), (5.5, 9.5), (9.5, 11.5))):
+    if variant == 0:
+        villager_spots = ((11.5, 8.5), (5.5, 9.5), (9.5, 11.5))
+    else:
+        villager_spots = ((5.5, 7.5), (11.5, 9.5), (7.5, 11.5))
+    for index, (x, z) in enumerate(villager_spots):
         entities.append(
             {
                 "pos": (x, 1.0, z),
@@ -206,19 +234,26 @@ def build_village(culture_id: str, palette: dict) -> tuple[dict, list[dict]]:
                         },
                     ),
                     "PersistenceRequired": (TAG_BYTE, 1),
-                    "CustomName": (TAG_STRING, '{"text":"' + culture_id.title() + ' Merchant"}'),
+                    "CustomName": (
+                        TAG_STRING,
+                        '{"translate":"entity.minecraft.villager.' + culture_id + '"}',
+                    ),
                     "CustomNameVisible": (TAG_BYTE, 0),
                 },
             }
         )
+    creature_id = palette["creature"].split(":", 1)[1]
     entities.append(
         {
-            "pos": (8.5, float(walking_spot_y), 3.5),
-            "blockPos": (8, walking_spot_y, 3),
+            "pos": (8.5, float(walking_spot_y), shrine_z + 2.5),
+            "blockPos": (8, walking_spot_y, shrine_z + 2),
             "nbt": {
                 "id": (TAG_STRING, palette["creature"]),
                 "PersistenceRequired": (TAG_BYTE, 1),
-                "CustomName": (TAG_STRING, '{"text":"Mythic ' + culture_id.title() + ' Guardian"}'),
+                "CustomName": (
+                    TAG_STRING,
+                    '{"translate":"entity.mythicvillages.' + creature_id + '"}',
+                ),
                 "CustomNameVisible": (TAG_BYTE, 0),
             },
         }
@@ -230,19 +265,24 @@ def build_village(culture_id: str, palette: dict) -> tuple[dict, list[dict]]:
     for (x, y, z), block in sorted(blocks.items()):
         if block == "minecraft:air":
             continue
-        block_list.append(([x, y, z], state_index[block]))
+        block_list.append(([x, y, z], state_index[block], block_entities.get((x, y, z))))
     return {"palette": palette_blocks, "blocks": block_list}, entities
 
 
 def encode_structure(village: dict, entities: list[dict]) -> dict:
     palette = [{"Name": (TAG_STRING, name)} for name in village["palette"]]
-    blocks = [
-        {
+    blocks = []
+    for pos, state, block_entity in village["blocks"]:
+        entry = {
             "pos": (TAG_LIST, (TAG_INT, pos)),
             "state": (TAG_INT, state),
         }
-        for pos, state in village["blocks"]
-    ]
+        if block_entity is not None:
+            entry["nbt"] = (
+                TAG_COMPOUND,
+                {key: (TAG_STRING, value) for key, value in block_entity.items()},
+            )
+        blocks.append(entry)
     entity_compounds = []
     for entity in entities:
         x, y, z = entity["pos"]
@@ -265,10 +305,11 @@ def encode_structure(village: dict, entities: list[dict]) -> dict:
 def main() -> None:
     root = os.path.join("src", "main", "resources", "data", "mythicvillages", "structure")
     for culture_id, palette in CULTURES.items():
-        village, entities = build_village(culture_id, palette)
-        path = os.path.join(root, f"{culture_id}_village", "start.nbt")
-        write_nbt(path, encode_structure(village, entities))
-        print(f"wrote {path}")
+        for variant, name in ((0, "start"), (1, "variant_2")):
+            village, entities = build_village(culture_id, palette, variant)
+            path = os.path.join(root, f"{culture_id}_village", f"{name}.nbt")
+            write_nbt(path, encode_structure(village, entities))
+            print(f"wrote {path}")
 
 
 if __name__ == "__main__":
