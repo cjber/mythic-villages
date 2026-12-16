@@ -1,0 +1,75 @@
+{
+  "parent": "mythicvillages:root",
+  "criteria": {
+    "has_minotaur_horn": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mythicvillages:minotaur_horn"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_fenrir_fang": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mythicvillages:fenrir_fang"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_sphinx_riddle_stone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mythicvillages:sphinx_riddle_stone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_kitsune_tail": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mythicvillages:kitsune_tail"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.mythicvillages.trophies.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "mythicvillages:sphinx_riddle_stone"
+    },
+    "title": {
+      "translate": "advancements.mythicvillages.trophies.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_minotaur_horn"
+    ],
+    [
+      "has_fenrir_fang"
+    ],
+    [
+      "has_sphinx_riddle_stone"
+    ],
+    [
+      "has_kitsune_tail"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

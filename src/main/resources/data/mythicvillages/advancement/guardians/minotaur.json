@@ -1,0 +1,40 @@
+{
+  "parent": "mythicvillages:root",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mythicvillages:minotaur"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.mythicvillages.guardians.minotaur.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "mythicvillages:minotaur_horn"
+    },
+    "title": {
+      "translate": "advancements.mythicvillages.guardians.minotaur.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

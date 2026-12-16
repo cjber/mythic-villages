@@ -1,0 +1,40 @@
+{
+  "parent": "mythicvillages:root",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mythicvillages:sphinx"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.mythicvillages.guardians.sphinx.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "mythicvillages:sphinx_riddle_stone"
+    },
+    "title": {
+      "translate": "advancements.mythicvillages.guardians.sphinx.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}
