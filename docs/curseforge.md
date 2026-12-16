@@ -31,3 +31,37 @@ Each creature is hostile to players, persistent, and drops its culture's trophy 
 ## Using it in a world
 
 Install Fabric Loader and Fabric API for Minecraft 1.21.1, then put the jar in your `mods` folder. New chunks generate the villages in matching biomes. In an existing world you can place one directly with `/place structure mythicvillages:hellenic_village` (or `norse_village`, `egyptian_village`, `japanese_village`).
+
+## Screenshots
+
+![An Egyptian village with its plaza, market stall and shrine](screenshots/egyptian-village.png)
+
+An Egyptian village with its plaza, market stall and shrine.
+
+![The Sphinx guarding an Egyptian shrine](screenshots/egyptian-guardian.png)
+
+The Sphinx guarding an Egyptian shrine.
+
+![A Hellenic village with its plaza, market stall and shrine](screenshots/hellenic-village.png)
+
+A Hellenic village with its plaza, market stall and shrine.
+
+![The Minotaur guarding a Hellenic shrine](screenshots/hellenic-guardian.png)
+
+The Minotaur guarding a Hellenic shrine.
+
+![A Japanese village with its plaza, market stall and shrine](screenshots/japanese-village.png)
+
+A Japanese village with its plaza, market stall and shrine.
+
+![The Kitsune guarding a Japanese shrine](screenshots/japanese-guardian.png)
+
+The Kitsune guarding a Japanese shrine.
+
+![A Norse village with its plaza, market stall and shrine](screenshots/norse-village.png)
+
+A Norse village with its plaza, market stall and shrine.
+
+![Fenrir guarding a Norse shrine](screenshots/norse-guardian.png)
+
+Fenrir guarding a Norse shrine.
