@@ -3,6 +3,7 @@ package dev.cjber.mythicvillages.gametest;
 import dev.cjber.mythicvillages.MythicVillages;
 import dev.cjber.mythicvillages.culture.Culture;
 import dev.cjber.mythicvillages.entity.AbstractMythicCreature;
+import dev.cjber.mythicvillages.entity.Kitsune;
 import dev.cjber.mythicvillages.registry.ModBlocks;
 import dev.cjber.mythicvillages.registry.ModEntities;
 import dev.cjber.mythicvillages.registry.ModItems;
@@ -24,18 +25,25 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 
 /** Server-side game tests for every culture's village, trades, items and mythic creature. */
@@ -91,23 +99,172 @@ public final class VillageGameTest implements FabricGameTest {
       assertTrue(
           spawned instanceof LivingEntity living && living.getMaxHealth() >= 40.0f,
           culture + " mythic creature is too weak");
+      assertTrue(spawned instanceof LivingEntity living, culture + " creature is not living");
+      if (spawned instanceof LivingEntity living) {
+        assertTrue(
+            Math.abs(
+                    living.getMaxHealth()
+                        - MythicVillages.config().scaledHealth(baseHealth(culture)))
+                < 0.001f,
+            culture + " creature health does not use the config multiplier");
+        assertTrue(
+            Math.abs(
+                    living.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                        - MythicVillages.config().scaledDamage(baseDamage(culture)))
+                < 0.001,
+            culture + " creature damage does not use the config multiplier");
+      }
       assertTrue(
           ModItems.spawnEgg(culture).getType(new ItemStack(ModItems.spawnEgg(culture)))
               == ModEntities.creature(culture),
           culture + " spawn egg does not spawn its creature");
 
       List<MerchantOffer> noviceOffers = offersAtLevel(level, profession, 1);
-      assertHasOffer(noviceOffers, currency, Items.EMERALD, culture + " does not buy its coin");
-      assertHasOffer(noviceOffers, Items.EMERALD, weapon, culture + " does not sell its weapon");
+      assertOffer(
+          noviceOffers,
+          currency,
+          4,
+          Items.EMERALD,
+          1,
+          culture + " does not buy four coin for an emerald");
+      assertOffer(
+          noviceOffers,
+          Items.EMERALD,
+          9,
+          weapon,
+          1,
+          culture + " does not sell its weapon for nine emeralds");
       List<MerchantOffer> apprenticeOffers = offersAtLevel(level, profession, 2);
-      assertHasOffer(apprenticeOffers, trophy, Items.EMERALD, culture + " does not buy its trophy");
+      assertOffer(
+          apprenticeOffers,
+          trophy,
+          1,
+          Items.EMERALD,
+          6,
+          culture + " does not buy its trophy for six emeralds");
       List<MerchantOffer> journeymanOffers = offersAtLevel(level, profession, 3);
-      assertHasOffer(
-          journeymanOffers, Items.EMERALD, trophy, culture + " does not sell its trophy");
+      assertOffer(
+          journeymanOffers,
+          Items.EMERALD,
+          14,
+          trophy,
+          1,
+          culture + " does not sell its trophy for fourteen emeralds");
+
+      ResourceLocation stallRecipe = MythicVillages.id(culture.stallId());
+      ResourceLocation weaponRecipe = MythicVillages.id(culture.weaponItem());
+      assertRecipe(level, stallRecipe, ModBlocks.stall(culture).asItem());
+      assertRecipe(level, weaponRecipe, weapon);
+
+      ResourceLocation lootTable = MythicVillages.id("chests/" + culture.id());
+      assertTrue(
+          level
+              .getServer()
+              .reloadableRegistries()
+              .getKeys(Registries.LOOT_TABLE)
+              .contains(lootTable),
+          culture + " chest loot table is not loaded");
+      assertTrue(
+          level
+                  .getServer()
+                  .getAdvancements()
+                  .get(MythicVillages.id("guardians/" + culture.creatureId()))
+              != null,
+          culture + " guardian advancement is not loaded");
     }
     assertTrue(currencies.size() == 4, "currencies are not unique per culture");
     assertTrue(weapons.size() == 4, "weapons are not unique per culture");
     assertTrue(trophies.size() == 4, "trophies are not unique per culture");
+
+    CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(MythicVillages.id("items"));
+    assertTrue(tab != null, "creative tab is not registered");
+    tab.buildContents(
+        new CreativeModeTab.ItemDisplayParameters(
+            FeatureFlags.VANILLA_SET, true, level.registryAccess()));
+    Set<Item> displayed = new HashSet<>();
+    for (ItemStack stack : tab.getDisplayItems()) {
+      displayed.add(stack.getItem());
+    }
+    for (Culture culture : Culture.values()) {
+      for (Item item :
+          List.of(
+              ModItems.currency(culture),
+              ModItems.weapon(culture),
+              ModItems.trophy(culture),
+              ModItems.spawnEgg(culture),
+              ModBlocks.stall(culture).asItem())) {
+        assertTrue(displayed.contains(item), culture + " item missing from creative tab: " + item);
+      }
+    }
+    assertTrue(
+        level.getServer().getAdvancements().get(MythicVillages.id("root")) != null,
+        "root advancement is not loaded");
+    assertTrue(
+        level.getServer().getAdvancements().get(MythicVillages.id("trophies")) != null,
+        "trophy advancement is not loaded");
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_traits")
+  public static void guardianTraitsMatchTheReadme(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+    for (Culture culture : Culture.values()) {
+      AbstractMythicCreature creature = ModEntities.creature(culture).create(level);
+      assertTrue(creature != null, "could not create the " + culture + " creature");
+      creature.moveTo(pos.getX(), pos.getY(), pos.getZ());
+      level.addFreshEntity(creature);
+      if (culture == Culture.HELLENIC) {
+        assertTrue(
+            creature.getAttributeValue(Attributes.ARMOR) >= 6.0, "the Minotaur should be armored");
+        assertTrue(creature.getMaxHealth() >= 60.0f, "the Minotaur should be tough");
+      }
+      if (culture == Culture.NORSE) {
+        assertTrue(creature.fireImmune(), "Fenrir should be immune to fire");
+        assertTrue(
+            !creature.hurt(level.damageSources().onFire(), 4.0f),
+            "Fenrir should take no damage from fire");
+        assertTrue(
+            creature.getAttributeValue(Attributes.MOVEMENT_SPEED) >= 0.35, "Fenrir should be fast");
+      }
+      if (culture == Culture.EGYPTIAN) {
+        assertTrue(
+            creature.getAttributeValue(Attributes.ARMOR) >= 4.0,
+            "the Sphinx should have some armor");
+      }
+      if (culture == Culture.JAPANESE) {
+        assertTrue(creature.fireImmune(), "the Kitsune should be immune to fire");
+        assertTrue(
+            !creature.hurt(level.damageSources().onFire(), 4.0f),
+            "the Kitsune should take no damage from fire");
+      }
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_kitsune")
+  public static void kitsuneTeleportsWhenHurt(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+    loadChunks(level, pos);
+    Kitsune kitsune = ModEntities.KITSUNE.create(level);
+    assertTrue(kitsune != null, "could not create a Kitsune");
+    kitsune.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+    level.addFreshEntity(kitsune);
+    boolean moved = false;
+    double startX = kitsune.getX();
+    double startZ = kitsune.getZ();
+    for (int attempt = 0; attempt < 100 && !moved; attempt++) {
+      kitsune.setHealth(kitsune.getMaxHealth());
+      kitsune.invulnerableTime = 0;
+      kitsune.hurt(level.damageSources().generic(), 1.0f);
+      double dx = kitsune.getX() - startX;
+      double dz = kitsune.getZ() - startZ;
+      if (dx * dx + dz * dz > 1.0) {
+        moved = true;
+      }
+    }
+    assertTrue(moved, "the Kitsune did not teleport after repeated hits");
     helper.succeed();
   }
 
@@ -136,6 +293,34 @@ public final class VillageGameTest implements FabricGameTest {
     for (Culture culture : Culture.values()) {
       verifyDrop(level, helper.absolutePos(new BlockPos(4, 2, 4)), culture);
     }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_coins")
+  public static void mythicCreatureDropsCoins(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+    Culture culture = Culture.HELLENIC;
+    AABB box = new AABB(pos).inflate(6.0, 4.0, 6.0);
+    for (int kill = 0; kill < 25; kill++) {
+      AbstractMythicCreature creature = ModEntities.creature(culture).create(level);
+      assertTrue(creature != null, "could not create the " + culture + " creature");
+      creature.moveTo(pos.getX(), pos.getY(), pos.getZ());
+      level.addFreshEntity(creature);
+      creature.hurt(level.damageSources().generic(), 1000.0f);
+    }
+    int coins = 0;
+    boolean countsMatch = true;
+    for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) {
+      if (item.getItem().is(ModItems.currency(culture))) {
+        coins += item.getItem().getCount();
+        if (item.getItem().getCount() < 1 || item.getItem().getCount() > 3) {
+          countsMatch = false;
+        }
+      }
+    }
+    assertTrue(coins > 0, culture + " creatures never dropped coins over 25 kills");
+    assertTrue(countsMatch, "coin drops should be stacks of one to three");
     helper.succeed();
   }
 
@@ -170,7 +355,7 @@ public final class VillageGameTest implements FabricGameTest {
     List<VillagePlacement> placements = new ArrayList<>();
     int index = 0;
     for (Culture culture : Culture.values()) {
-      placements.add(verifyVillage(helper, culture, index * 48));
+      placements.add(verifyVillage(helper, culture, index * 48, index % 2));
       index++;
     }
     helper
@@ -190,10 +375,10 @@ public final class VillageGameTest implements FabricGameTest {
         .thenSucceed();
   }
 
-  private record VillagePlacement(Culture culture, BlockPos origin, AABB box) {}
+  private record VillagePlacement(Culture culture, BlockPos origin, AABB box, int variant) {}
 
   private static VillagePlacement verifyVillage(
-      GameTestHelper helper, Culture culture, int offsetX) {
+      GameTestHelper helper, Culture culture, int offsetX, int variant) {
     ServerLevel level = helper.getLevel();
     BlockPos request = helper.absolutePos(new BlockPos(4 + offsetX, 2, 4));
     helper.assertTrue(
@@ -204,6 +389,28 @@ public final class VillageGameTest implements FabricGameTest {
                 ResourceKey.create(
                     Registries.STRUCTURE, MythicVillages.id(culture.villageStructureId()))),
         culture + " village structure is not registered");
+    helper.assertTrue(
+        level
+            .registryAccess()
+            .registryOrThrow(Registries.TEMPLATE_POOL)
+            .containsKey(
+                ResourceKey.create(
+                    Registries.TEMPLATE_POOL,
+                    MythicVillages.id(culture.villageStructureId() + "/start"))),
+        culture + " village template pool is not registered");
+    for (String name : List.of("start", "variant_2")) {
+      StructureTemplate template =
+          level
+              .getStructureManager()
+              .get(MythicVillages.id(culture.villageStructureId() + "/" + name))
+              .orElse(null);
+      helper.assertTrue(template != null, culture + " village template is missing: " + name);
+      helper.assertTrue(
+          template.getSize().getX() == 17
+              && template.getSize().getY() == 11
+              && template.getSize().getZ() == 17,
+          culture + " village template " + name + " is not 17x11x17");
+    }
 
     // Place through the worldgen structure to prove its jigsaw data and template work.
     loadChunks(level, request);
@@ -267,15 +474,16 @@ public final class VillageGameTest implements FabricGameTest {
       level.getServer().getCommands().performPrefixedCommand(platformSource, command);
     }
     AABB box = new AABB(origin).expandTowards(17.0, 11.0, 17.0).inflate(2.0);
-    return new VillagePlacement(culture, origin, box);
+    return new VillagePlacement(culture, origin, box, variant);
   }
 
   private static void placeTemplate(GameTestHelper helper, VillagePlacement placement) {
     ServerLevel level = helper.getLevel();
+    String name = placement.variant() == 0 ? "start" : "variant_2";
     StructureTemplate template =
         level
             .getStructureManager()
-            .get(MythicVillages.id(placement.culture().villageStructureId() + "/start"))
+            .get(MythicVillages.id(placement.culture().villageStructureId() + "/" + name))
             .orElseThrow();
     boolean placed =
         template.placeInWorld(
@@ -305,6 +513,14 @@ public final class VillageGameTest implements FabricGameTest {
       }
     }
     helper.assertTrue(roofBlocks > 40, culture + " village has too few roof blocks: " + roofBlocks);
+
+    Block light = lightBlock(culture);
+    for (int[] corner : new int[][] {{4, 4}, {12, 4}, {4, 12}, {12, 12}}) {
+      helper.assertTrue(
+          level.getBlockState(origin.offset(corner[0], 2, corner[1])).is(light),
+          culture + " village has no lamp post at " + corner[0] + "," + corner[1]);
+    }
+
     List<Villager> villagers = level.getEntitiesOfClass(Villager.class, placement.box());
     long cultureVillagers =
         villagers.stream()
@@ -316,11 +532,89 @@ public final class VillageGameTest implements FabricGameTest {
         culture + " village should have three merchants, found " + cultureVillagers);
     List<AbstractMythicCreature> creatures =
         level.getEntitiesOfClass(AbstractMythicCreature.class, placement.box());
-    long cultureCreatures =
-        creatures.stream().filter(creature -> creature.culture() == culture).count();
+    List<AbstractMythicCreature> cultureCreatures =
+        creatures.stream().filter(creature -> creature.culture() == culture).toList();
     helper.assertTrue(
-        cultureCreatures == 1,
-        culture + " village should have one guardian, found " + cultureCreatures);
+        cultureCreatures.size() == 1,
+        culture + " village should have one guardian, found " + cultureCreatures.size());
+    AbstractMythicCreature guardian = cultureCreatures.getFirst();
+    int guardianZ = guardian.blockPosition().getZ() - origin.getZ();
+    int variant = guardianZ < 8 ? 0 : 1;
+    int shrineZ = variant == 0 ? 1 : 12;
+    helper.assertTrue(
+        guardian.blockPosition().getX() - origin.getX() == 8
+            && guardian.blockPosition().getY() - origin.getY() == 2
+            && guardianZ == shrineZ + 2,
+        culture + " guardian does not stand on its shrine plinth");
+    helper.assertTrue(
+        !level.getBlockState(origin.offset(8, 5, shrineZ)).isAir(),
+        culture + " shrine has no roof");
+
+    int[][] houses;
+    if (variant == 0) {
+      houses = new int[][] {{1, 1, 1}, {11, 11, 0}};
+    } else {
+      houses = new int[][] {{11, 1, 1}, {1, 11, 0}};
+    }
+    ResourceKey<LootTable> lootKey =
+        ResourceKey.create(Registries.LOOT_TABLE, MythicVillages.id("chests/" + culture.id()));
+    for (int[] house : houses) {
+      int ox = house[0];
+      int oz = house[1];
+      boolean doorSouth = house[2] == 1;
+      int doorZ = doorSouth ? oz + 4 : oz;
+      helper.assertTrue(
+          !level.getBlockState(origin.offset(ox, 1, oz)).isAir(),
+          culture + " house is missing its wall corner");
+      helper.assertTrue(
+          level.getBlockState(origin.offset(ox + 2, 1, doorZ)).isAir()
+              && level.getBlockState(origin.offset(ox + 2, 2, doorZ)).isAir(),
+          culture + " house has no doorway");
+      int chestX = doorSouth ? ox + 1 : ox + 3;
+      int chestZ = doorSouth ? oz + 1 : oz + 3;
+      var blockEntity = level.getBlockEntity(origin.offset(chestX, 1, chestZ));
+      helper.assertTrue(
+          blockEntity instanceof ChestBlockEntity,
+          culture + " house has no supply chest at " + chestX + "," + chestZ);
+      ChestBlockEntity chest = (ChestBlockEntity) blockEntity;
+      helper.assertTrue(
+          lootKey.equals(chest.getLootTable()),
+          culture + " chest does not use its culture loot table");
+    }
+  }
+
+  private static float baseHealth(Culture culture) {
+    return switch (culture) {
+      case HELLENIC -> 60.0f;
+      case NORSE -> 45.0f;
+      case EGYPTIAN -> 50.0f;
+      case JAPANESE -> 40.0f;
+    };
+  }
+
+  private static double baseDamage(Culture culture) {
+    return switch (culture) {
+      case HELLENIC -> 8.0;
+      case NORSE -> 7.0;
+      case EGYPTIAN -> 6.0;
+      case JAPANESE -> 6.0;
+    };
+  }
+
+  private static Block lightBlock(Culture culture) {
+    return switch (culture) {
+      case HELLENIC -> Blocks.SEA_LANTERN;
+      case NORSE -> Blocks.LANTERN;
+      case EGYPTIAN -> Blocks.TORCH;
+      case JAPANESE -> Blocks.LANTERN;
+    };
+  }
+
+  private static void assertRecipe(ServerLevel level, ResourceLocation id, Item result) {
+    var holder = level.getServer().getRecipeManager().byKey(id).orElse(null);
+    assertTrue(holder != null, "missing recipe " + id);
+    ItemStack stack = holder.value().getResultItem(level.registryAccess());
+    assertTrue(stack.is(result), "recipe " + id + " does not make " + result);
   }
 
   private static void loadChunks(ServerLevel level, BlockPos pos) {
@@ -359,11 +653,20 @@ public final class VillageGameTest implements FabricGameTest {
     return offers;
   }
 
-  private static void assertHasOffer(
-      List<MerchantOffer> offers, Item cost, Item result, String message) {
+  private static void assertOffer(
+      List<MerchantOffer> offers,
+      Item cost,
+      int costCount,
+      Item result,
+      int resultCount,
+      String message) {
     boolean found =
         offers.stream()
-            .anyMatch(offer -> offer.getCostA().is(cost) && offer.getResult().is(result));
+            .anyMatch(offer ->
+                offer.getItemCostA().item().value() == cost
+                    && offer.getItemCostA().count() == costCount
+                    && offer.getResult().is(result)
+                    && offer.getResult().getCount() == resultCount);
     assertTrue(found, message);
   }
 
