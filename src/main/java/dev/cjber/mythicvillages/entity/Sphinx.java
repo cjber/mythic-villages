@@ -1,5 +1,6 @@
 package dev.cjber.mythicvillages.entity;
 
+import dev.cjber.mythicvillages.config.ModConfig;
 import dev.cjber.mythicvillages.culture.Culture;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -17,10 +18,10 @@ public class Sphinx extends AbstractMythicCreature {
     super(entityType, level);
   }
 
-  public static AttributeSupplier.Builder createAttributes() {
+  public static AttributeSupplier.Builder createAttributes(ModConfig config) {
     return Monster.createMonsterAttributes()
-        .add(Attributes.MAX_HEALTH, 50.0)
-        .add(Attributes.ATTACK_DAMAGE, 6.0)
+        .add(Attributes.MAX_HEALTH, config.scaledHealth(50.0f))
+        .add(Attributes.ATTACK_DAMAGE, config.scaledDamage(6.0))
         .add(Attributes.MOVEMENT_SPEED, 0.26)
         .add(Attributes.ARMOR, 4.0)
         .add(Attributes.FOLLOW_RANGE, 24.0);

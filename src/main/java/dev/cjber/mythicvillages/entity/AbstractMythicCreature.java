@@ -1,5 +1,6 @@
 package dev.cjber.mythicvillages.entity;
 
+import dev.cjber.mythicvillages.MythicVillages;
 import dev.cjber.mythicvillages.culture.Culture;
 import dev.cjber.mythicvillages.registry.ModItems;
 import net.minecraft.server.level.ServerLevel;
@@ -41,7 +42,7 @@ public abstract class AbstractMythicCreature extends Monster {
     super.dropCustomDeathLoot(level, damageSource, recentlyHit);
     Culture culture = culture();
     this.spawnAtLocation(new ItemStack(ModItems.trophy(culture)));
-    if (this.random.nextFloat() < 0.6f) {
+    if (this.random.nextFloat() < MythicVillages.config().coinDropChance()) {
       this.spawnAtLocation(new ItemStack(ModItems.currency(culture), 1 + this.random.nextInt(3)));
     }
   }

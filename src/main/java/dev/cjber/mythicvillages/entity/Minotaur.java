@@ -1,5 +1,6 @@
 package dev.cjber.mythicvillages.entity;
 
+import dev.cjber.mythicvillages.config.ModConfig;
 import dev.cjber.mythicvillages.culture.Culture;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -13,10 +14,10 @@ public class Minotaur extends AbstractMythicCreature {
     super(entityType, level);
   }
 
-  public static AttributeSupplier.Builder createAttributes() {
+  public static AttributeSupplier.Builder createAttributes(ModConfig config) {
     return Monster.createMonsterAttributes()
-        .add(Attributes.MAX_HEALTH, 60.0)
-        .add(Attributes.ATTACK_DAMAGE, 8.0)
+        .add(Attributes.MAX_HEALTH, config.scaledHealth(60.0f))
+        .add(Attributes.ATTACK_DAMAGE, config.scaledDamage(8.0))
         .add(Attributes.MOVEMENT_SPEED, 0.25)
         .add(Attributes.ARMOR, 6.0)
         .add(Attributes.KNOCKBACK_RESISTANCE, 0.6)
