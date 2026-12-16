@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-16
+
 ### Added
 
 - Four cultural villages (Hellenic, Norse, Egyptian, Japanese) that generate in matching biomes with their own architecture, market stall and shrine.

@@ -57,8 +57,7 @@ jobs:
       - name: Publish on CurseForge
         uses: Kira-NT/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
-          # TODO: replace with the CurseForge project id the publish step creates.
-          curseforge-id: TODO_CURSEFORGE_PROJECT_ID
+          curseforge-id: 1879307
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: build/libs/mythic-villages-${{ steps.version.outputs.version }}.jar
           name: Mythic Villages ${{ steps.version.outputs.version }}
