@@ -10,10 +10,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
@@ -47,19 +57,31 @@ public final class ScreenshotMode {
     ticks++;
     switch (state) {
       case 0 -> {
-        // Wait for the title screen, then open the prepared flat demo world.
+        // Wait for the title screen, then create a fresh flat demo world.
         if (ticks > 60
             && client.screen != null
             && client.getOverlay() == null
             && client.level == null) {
-          client
-              .createWorldOpenFlows()
-              .openWorld(
-                  "mythic-demo",
-                  () -> {
-                    MythicVillages.LOGGER.error("Screenshot world mythic-demo could not be opened");
-                    client.stop();
-                  });
+          try {
+            client
+                .createWorldOpenFlows()
+                .createFreshLevel(
+                    "mythic-demo",
+                    new LevelSettings(
+                        "mythic-demo",
+                        GameType.CREATIVE,
+                        false,
+                        Difficulty.NORMAL,
+                        true,
+                        new GameRules(),
+                        WorldDataConfiguration.DEFAULT),
+                    new WorldOptions(4242L, false, false),
+                    ScreenshotMode::flatDimensions,
+                    null);
+          } catch (RuntimeException exception) {
+            MythicVillages.LOGGER.error("Screenshot world could not be created", exception);
+            client.stop();
+          }
           state = 1;
           ticks = 0;
         }
@@ -75,6 +97,13 @@ public final class ScreenshotMode {
       case 2 -> tickScene(client);
       default -> {}
     }
+  }
+
+  private static WorldDimensions flatDimensions(RegistryAccess registryAccess) {
+    return registryAccess
+        .registryOrThrow(Registries.WORLD_PRESET)
+        .getOrThrow(WorldPresets.FLAT)
+        .createWorldDimensions();
   }
 
   private static void tickScene(Minecraft client) {
