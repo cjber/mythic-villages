@@ -36,7 +36,7 @@ public class MythicQuadrupedModel<T extends AbstractMythicCreature> extends Hier
     parts.addOrReplaceChild(
         "body",
         CubeListBuilder.create()
-            .texOffs(32, 8)
+            .texOffs(0, 36)
             .addBox(
                 -bodyWidth / 2.0f,
                 -bodyHeight / 2.0f,
@@ -55,52 +55,52 @@ public class MythicQuadrupedModel<T extends AbstractMythicCreature> extends Hier
     float legX = bodyWidth / 2.0f - 1.5f;
     parts.addOrReplaceChild(
         "right_front_leg",
-        CubeListBuilder.create().texOffs(0, 32).addBox(-2, 0, -2, 4, 8, 4),
+        CubeListBuilder.create().texOffs(0, 16).addBox(-2, 0, -2, 4, 8, 4),
         PartPose.offset(-legX, 16, -bodyLength / 2.0f + 3.0f));
     parts.addOrReplaceChild(
         "left_front_leg",
-        CubeListBuilder.create().texOffs(0, 32).addBox(-2, 0, -2, 4, 8, 4),
+        CubeListBuilder.create().texOffs(0, 16).addBox(-2, 0, -2, 4, 8, 4),
         PartPose.offset(legX, 16, -bodyLength / 2.0f + 3.0f));
     parts.addOrReplaceChild(
         "right_back_leg",
-        CubeListBuilder.create().texOffs(0, 32).addBox(-2, 0, -2, 4, 8, 4),
+        CubeListBuilder.create().texOffs(0, 16).addBox(-2, 0, -2, 4, 8, 4),
         PartPose.offset(-legX, 16, bodyLength / 2.0f - 3.0f));
     parts.addOrReplaceChild(
         "left_back_leg",
-        CubeListBuilder.create().texOffs(0, 32).addBox(-2, 0, -2, 4, 8, 4),
+        CubeListBuilder.create().texOffs(0, 16).addBox(-2, 0, -2, 4, 8, 4),
         PartPose.offset(legX, 16, bodyLength / 2.0f - 3.0f));
 
     switch (variant) {
       case FENRIR -> {
         head.addOrReplaceChild(
             "right_ear",
-            CubeListBuilder.create().texOffs(40, 32).addBox(-1, -4, -1, 2, 4, 2),
+            CubeListBuilder.create().texOffs(32, 0).addBox(-1, -4, -1, 2, 4, 2),
             PartPose.offset(-3, -4, -1));
         head.addOrReplaceChild(
             "left_ear",
-            CubeListBuilder.create().texOffs(40, 32).addBox(-1, -4, -1, 2, 4, 2),
+            CubeListBuilder.create().texOffs(32, 0).addBox(-1, -4, -1, 2, 4, 2),
             PartPose.offset(3, -4, -1));
         parts.addOrReplaceChild(
             "tail",
-            CubeListBuilder.create().texOffs(32, 40).addBox(-1.5f, -2, 0, 3, 10, 3),
+            CubeListBuilder.create().texOffs(16, 16).addBox(-1.5f, -2, 0, 3, 10, 3),
             PartPose.offsetAndRotation(0, 8, bodyLength / 2.0f, 0.9f, 0, 0));
       }
       case SPHINX -> {
         parts.addOrReplaceChild(
             "tail",
-            CubeListBuilder.create().texOffs(48, 40).addBox(-1.5f, -3, 0, 3, 10, 3),
+            CubeListBuilder.create().texOffs(16, 16).addBox(-1.5f, -3, 0, 3, 10, 3),
             PartPose.offsetAndRotation(0, 8, bodyLength / 2.0f, 0.9f, 0, 0));
         parts.addOrReplaceChild(
             "right_wing",
-            CubeListBuilder.create().texOffs(0, 44).addBox(-1, -10, 0, 2, 12, 12),
+            CubeListBuilder.create().texOffs(36, 12).addBox(-1, -10, 0, 2, 12, 12),
             PartPose.offsetAndRotation(-bodyWidth / 2.0f - 1.0f, 9, 0, 0, 0, -0.45f));
         parts.addOrReplaceChild(
             "left_wing",
-            CubeListBuilder.create().texOffs(0, 44).addBox(-1, -10, 0, 2, 12, 12),
+            CubeListBuilder.create().texOffs(36, 12).addBox(-1, -10, 0, 2, 12, 12),
             PartPose.offsetAndRotation(bodyWidth / 2.0f + 1.0f, 9, 0, 0, 0, 0.45f));
         parts.addOrReplaceChild(
             "head_cloth",
-            CubeListBuilder.create().texOffs(44, 32).addBox(-5, -5, -6, 10, 10, 2),
+            CubeListBuilder.create().texOffs(40, 0).addBox(-5, -5, -6, 10, 10, 2),
             PartPose.offset(0, 7, -bodyLength / 2.0f - 6.0f));
       }
       case KITSUNE -> {
@@ -109,12 +109,12 @@ public class MythicQuadrupedModel<T extends AbstractMythicCreature> extends Hier
           float yaw = (i - 1.5f) * 0.35f;
           parts.addOrReplaceChild(
               "tail_" + i,
-              CubeListBuilder.create().texOffs(32 + i * 4, 40).addBox(-1.5f, -3, 0, 3, 9, 3),
+              CubeListBuilder.create().texOffs(16, 16).addBox(-1.5f, -3, 0, 3, 10, 3),
               PartPose.offsetAndRotation(offset, 8, bodyLength / 2.0f, 0.8f, yaw, 0));
         }
         parts.addOrReplaceChild(
             "tail",
-            CubeListBuilder.create().texOffs(48, 40).addBox(-1.5f, -3, 0, 3, 9, 3),
+            CubeListBuilder.create().texOffs(16, 16).addBox(-1.5f, -3, 0, 3, 10, 3),
             PartPose.offsetAndRotation(0, 6, bodyLength / 2.0f, 0.8f, 0, 0));
       }
     }

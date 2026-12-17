@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 rm -rf run/saves/mythic-demo
 MYTHIC_SCREENSHOT=1 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient
 mkdir -p docs/screenshots
-for shot in hellenic-layouts hellenic-guardian norse-layouts norse-guardian norse-supply-chest \
+for shot in hellenic-layouts hellenic-guardian guardian-boss-bar norse-layouts norse-guardian norse-supply-chest \
   egyptian-layouts egyptian-guardian japanese-guardian; do
   mv "run/screenshots/${shot}.png" "docs/screenshots/${shot}.png"
 done

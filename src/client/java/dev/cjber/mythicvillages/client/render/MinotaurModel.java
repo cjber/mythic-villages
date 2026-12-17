@@ -39,23 +39,23 @@ public class MinotaurModel<T extends Minotaur> extends HierarchicalModel<T> {
 
     parts.addOrReplaceChild(
         "body",
-        CubeListBuilder.create().texOffs(32, 8).addBox(-7, 0, -4, 14, 14, 8),
+        CubeListBuilder.create().texOffs(0, 20).addBox(-7, 0, -4, 14, 14, 8),
         PartPose.offset(0, 2, 0));
     parts.addOrReplaceChild(
         "right_arm",
-        CubeListBuilder.create().texOffs(32, 32).addBox(-2.5f, -1, -2.5f, 5, 16, 5),
+        CubeListBuilder.create().texOffs(0, 42).addBox(-2.5f, -1, -2.5f, 5, 16, 5),
         PartPose.offset(-9, 4, 0));
     parts.addOrReplaceChild(
         "left_arm",
-        CubeListBuilder.create().texOffs(32, 32).addBox(-2.5f, -1, -2.5f, 5, 16, 5),
+        CubeListBuilder.create().texOffs(0, 42).addBox(-2.5f, -1, -2.5f, 5, 16, 5),
         PartPose.offset(9, 4, 0));
     parts.addOrReplaceChild(
         "right_leg",
-        CubeListBuilder.create().texOffs(0, 32).addBox(-2.5f, 0, -2.5f, 5, 14, 5),
+        CubeListBuilder.create().texOffs(20, 42).addBox(-2.5f, 0, -2.5f, 5, 14, 5),
         PartPose.offset(-4, 16, 0));
     parts.addOrReplaceChild(
         "left_leg",
-        CubeListBuilder.create().texOffs(0, 32).addBox(-2.5f, 0, -2.5f, 5, 14, 5),
+        CubeListBuilder.create().texOffs(20, 42).addBox(-2.5f, 0, -2.5f, 5, 14, 5),
         PartPose.offset(4, 16, 0));
 
     this.root = LayerDefinition.create(mesh, 64, 64).bakeRoot();

@@ -41,6 +41,7 @@ public final class ScreenshotMode {
   private enum Kind {
     OVERVIEW,
     GUARDIAN,
+    BOSS_BAR,
     CHEST
   }
 
@@ -51,6 +52,7 @@ public final class ScreenshotMode {
       List.of(
           new Shot("hellenic-layouts", "hellenic", Kind.OVERVIEW, 0),
           new Shot("hellenic-guardian", "hellenic", Kind.GUARDIAN, 0),
+          new Shot("guardian-boss-bar", "hellenic", Kind.BOSS_BAR, 0),
           new Shot("norse-layouts", "norse", Kind.OVERVIEW, 0),
           new Shot("norse-guardian", "norse", Kind.GUARDIAN, 1),
           new Shot("norse-supply-chest", "norse", Kind.CHEST, 0),
@@ -147,7 +149,7 @@ public final class ScreenshotMode {
     Culture culture = Culture.valueOf(shot.culture.toUpperCase(Locale.ROOT));
     if (stage == 0) {
       if (ticks >= 10) {
-        client.options.hideGui = true;
+        client.options.hideGui = shot.kind != Kind.BOSS_BAR;
         if (!shot.culture.equals(builtCulture)) {
           builtCulture = shot.culture;
           runSetup(
@@ -296,9 +298,13 @@ public final class ScreenshotMode {
               level,
               look(ox + 4.4, originY + 3.6, oz + 4.4, ox + 2.5, originY + 2.4, oz + 2.5));
         }
-        case GUARDIAN -> {
+        case GUARDIAN, BOSS_BAR -> {
           runCommand(server, level, "kill @e[type=minecraft:villager]");
-          runCloseUp(server, level, shot);
+          AbstractMythicCreature creature = runCloseUp(server, level, shot);
+          if (creature != null && shot.kind == Kind.BOSS_BAR) {
+            // A wounded guardian, so the bar shows how it follows health.
+            creature.setHealth(creature.getMaxHealth() * 0.6f);
+          }
         }
       }
     });
@@ -316,7 +322,7 @@ public final class ScreenshotMode {
         Locale.ROOT, "tp @a %.2f %.2f %.2f %.2f %.2f", x, y - EYE_HEIGHT, z, yaw, pitch);
   }
 
-  private static void runCloseUp(IntegratedServer server, ServerLevel level, Shot shot) {
+  private static AbstractMythicCreature runCloseUp(IntegratedServer server, ServerLevel level, Shot shot) {
     int ox = originX[shot.layout];
     int oz = originZ[shot.layout];
     AABB box = new AABB(ox, originY, oz, ox + 17, originY + 11, oz + 17).inflate(3.0);
@@ -324,7 +330,7 @@ public final class ScreenshotMode {
         level.getEntitiesOfClass(AbstractMythicCreature.class, box);
     if (creatures.isEmpty()) {
       MythicVillages.LOGGER.error("No guardian found for {}", shot.name);
-      return;
+      return null;
     }
     AbstractMythicCreature creature = creatures.getFirst();
     double dirX = ox + 8.5 - creature.getX();
@@ -352,6 +358,7 @@ public final class ScreenshotMode {
             creature.getX(),
             creature.getY() + creature.getBbHeight() * 0.55,
             creature.getZ()));
+    return creature;
   }
 
   private static void runCommand(MinecraftServer server, ServerLevel level, String command) {

@@ -144,37 +144,141 @@ def stall_texture(primary: tuple[int, int, int], accent: tuple[int, int, int], s
     return img
 
 
-def entity_texture(
-    body: tuple[int, int, int],
-    belly: tuple[int, int, int],
-    accent: tuple[int, int, int],
-    eye: tuple[int, int, int],
+Color = tuple[int, int, int]
+
+
+def box_faces(u: int, v: int, w: int, h: int, d: int) -> dict[str, tuple[int, int, int, int]]:
+    """Pixel rectangles (x, y, width, height) of a Minecraft box's six faces in a skin."""
+    return {
+        "top": (u + d, v, w, d),
+        "bottom": (u + d + w, v, w, d),
+        "left": (u, v + d, d, h),
+        "front": (u + d, v + d, w, h),
+        "right": (u + d + w, v + d, d, h),
+        "back": (u + 2 * d + w, v + d, w, h),
+    }
+
+
+class Skin:
+    """A 64x64 entity skin painted face by face, so every model box has its own pixels."""
+
+    def __init__(self, seed: int) -> None:
+        self.img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        self.rng = random.Random(seed)
+
+    def box(self, u: int, v: int, w: int, h: int, d: int, base: Color, dark: Color, light: Color) -> dict:
+        """Fill a box with speckled fur: mostly base, some dark and light pixels, dark seams."""
+        faces = box_faces(u, v, w, h, d)
+        for name, (x, y, fw, fh) in faces.items():
+            for py in range(fh):
+                for px in range(fw):
+                    roll = self.rng.random()
+                    colour = dark if roll < 0.18 else light if roll > 0.9 else base
+                    if name == "top" or (name == "front" and py == 0):
+                        colour = light if roll > 0.5 else base
+                    if name == "bottom" or py == fh - 1 and name in ("left", "front", "right", "back"):
+                        colour = dark if roll < 0.7 else base
+                    self.img.putpixel((x + px, y + py), colour + (255,))
+        return faces
+
+    def dot(self, face: tuple[int, int, int, int], px: int, py: int, colour: Color) -> None:
+        x, y, fw, fh = face
+        if 0 <= px < fw and 0 <= py < fh:
+            self.img.putpixel((x + px, y + py), colour + (255,))
+
+    def rect(self, face: tuple[int, int, int, int], x0: int, y0: int, x1: int, y1: int, colour: Color) -> None:
+        for py in range(y0, y1 + 1):
+            for px in range(x0, x1 + 1):
+                self.dot(face, px, py, colour)
+
+
+WHITE: Color = (244, 244, 240)
+PUPIL: Color = (24, 20, 28)
+
+
+def minotaur_texture() -> Image.Image:
+    fur, dark, light = (118, 76, 56), (84, 52, 40), (146, 98, 72)
+    skin = Skin(11)
+    head = skin.box(0, 0, 10, 10, 10, fur, dark, light)
+    front = head["front"]
+    for ex in (2, 6):
+        skin.rect(front, ex, 4, ex + 1, 4, WHITE)
+        skin.dot(front, ex + 1, 4, (214, 56, 40))
+        skin.rect(front, ex - 1, 3, ex + 2, 3, dark)
+    skin.rect(front, 2, 6, 7, 9, (190, 142, 108))
+    skin.rect(front, 3, 8, 3, 8, PUPIL)
+    skin.rect(front, 6, 8, 6, 8, PUPIL)
+    skin.rect(front, 4, 9, 5, 9, (150, 104, 80))
+    skin.box(40, 0, 5, 2, 2, (236, 226, 196), (190, 170, 130), (250, 244, 224))
+    body = skin.box(0, 20, 14, 14, 8, fur, dark, light)
+    skin.rect(body["front"], 3, 0, 10, 5, (146, 98, 72))
+    skin.rect(body["front"], 0, 11, 13, 13, (74, 52, 36))
+    skin.rect(body["front"], 6, 11, 7, 13, (232, 196, 90))
+    skin.box(0, 42, 5, 16, 5, fur, dark, light)
+    skin.box(20, 42, 5, 14, 5, fur, dark, light)
+    return skin.img
+
+
+def quadruped_skin(
+    seed: int,
+    fur: Color,
+    dark: Color,
+    light: Color,
+    eye: Color,
+    nose: Color,
+    body_size: tuple[int, int, int],
+    tail_tip: Color,
+    sphinx: bool = False,
 ) -> Image.Image:
-    """A 64x64 skin with distinct colour bands for head, torso, limbs and face."""
-    img = Image.new("RGBA", (64, 64), body + (255,))
-    d = ImageDraw.Draw(img)
-    # Head region (top-left 32x32): face, eyes, accent markings.
-    d.rectangle((4, 8, 30, 30), fill=body + (255,))
-    d.rectangle((8, 14, 26, 28), fill=belly + (255,))
-    d.rectangle((10, 16, 14, 21), fill=(255, 255, 255, 255))
-    d.rectangle((20, 16, 24, 21), fill=(255, 255, 255, 255))
-    d.rectangle((12, 18, 13, 20), fill=eye + (255,))
-    d.rectangle((21, 18, 22, 20), fill=eye + (255,))
-    d.rectangle((15, 24, 19, 26), fill=accent + (255,))
-    d.rectangle((6, 4, 28, 8), fill=accent + (255,))
-    # Torso region, limbs and legs get bands and grain.
-    d.rectangle((32, 8, 63, 31), fill=body + (255,))
-    d.rectangle((36, 12, 59, 24), fill=belly + (255,))
-    d.rectangle((32, 8, 63, 11), fill=accent + (255,))
-    d.rectangle((0, 32, 31, 63), fill=body + (255,))
-    d.rectangle((32, 32, 63, 63), fill=belly + (255,))
-    rng = random.Random(sum(body) + sum(accent))
-    for _ in range(120):
-        x = rng.randrange(64)
-        y = rng.randrange(32, 64)
-        shade = accent if rng.random() < 0.35 else body
-        img.putpixel((x, y), shade + (255,))
-    return img
+    skin = Skin(seed)
+    head = skin.box(0, 0, 8, 8, 8, fur, dark, light)
+    front = head["front"]
+    for ex in (1, 5):
+        skin.rect(front, ex, 3, ex + 1, 3, WHITE)
+        skin.dot(front, ex if ex == 1 else ex + 1, 3, eye)
+        skin.dot(front, ex, 2, dark)
+        skin.dot(front, ex + 1, 2, dark)
+    skin.rect(front, 2, 5, 5, 7, light)
+    skin.rect(front, 3, 5, 4, 5, nose)
+    skin.dot(front, 2, 7, dark)
+    skin.dot(front, 5, 7, dark)
+    skin.box(32, 0, 2, 4, 2, fur, dark, light)
+    cloth = skin.box(40, 0, 10, 10, 2, (230, 184, 70), (60, 120, 160), (250, 224, 130))
+    for stripe in range(1, 10, 2):
+        skin.rect(cloth["front"], 0, stripe, 9, stripe, (60, 120, 160))
+        skin.rect(cloth["back"], 0, stripe, 9, stripe, (60, 120, 160))
+    skin.box(0, 16, 4, 8, 4, fur, dark, light)
+    tail = skin.box(16, 16, 3, 10, 3, fur, dark, light)
+    for face in ("front", "back", "left", "right"):
+        _, _, _, fh = tail[face]
+        skin.rect(tail[face], 0, fh - 3, 2, fh - 1, tail_tip)
+    wing = skin.box(36, 12, 2, 12, 12, (232, 214, 170), (150, 112, 60), (250, 240, 214))
+    for feather in range(2, 12, 3):
+        skin.rect(wing["left"], 0, feather, 11, feather, (150, 112, 60))
+        skin.rect(wing["right"], 0, feather, 11, feather, (150, 112, 60))
+    bw, bh, bl = body_size
+    body = skin.box(0, 36, bw, bh, bl, fur, dark, light)
+    skin.rect(body["bottom"], 0, 0, bw - 1, bl - 1, light)
+    skin.rect(body["right"], 0, bh - 2, bl - 1, bh - 1, light)
+    skin.rect(body["left"], 0, bh - 2, bl - 1, bh - 1, light)
+    if sphinx:
+        skin.rect(body["top"], 0, 0, bw - 1, 1, (60, 120, 160))
+    return skin.img
+
+
+def entity_textures() -> dict[str, Image.Image]:
+    return {
+        "minotaur": minotaur_texture(),
+        "fenrir": quadruped_skin(
+            21, (88, 96, 112), (60, 66, 80), (130, 140, 156), (150, 220, 255), PUPIL, (10, 8, 16), (226, 232, 240)
+        ),
+        "sphinx": quadruped_skin(
+            31, (214, 180, 110), (176, 140, 80), (238, 214, 160), (255, 200, 60), (140, 96, 60), (12, 9, 18), (60, 140, 130), True
+        ),
+        "kitsune": quadruped_skin(
+            41, (236, 142, 70), (196, 100, 50), (252, 200, 140), (86, 200, 160), PUPIL, (10, 8, 16), (250, 246, 240)
+        ),
+    }
 
 
 def profession_texture(robe: tuple[int, int, int], trim: tuple[int, int, int], skin: tuple[int, int, int]) -> Image.Image:
@@ -201,39 +305,47 @@ def profession_texture(robe: tuple[int, int, int], trim: tuple[int, int, int], s
     return img
 
 
+ICON_PALETTE = {
+    ".": (40, 52, 74),
+    "K": (30, 20, 20),
+    "H": (236, 226, 196),
+    "h": (190, 170, 130),
+    "B": (130, 84, 60),
+    "b": (96, 60, 44),
+    "L": (190, 142, 108),
+    "W": (244, 244, 240),
+    "E": (214, 56, 40),
+    "N": (60, 36, 30),
+}
+
+# The Minotaur guardian's face, drawn by hand one pixel at a time on a 16x16 grid.
+ICON_ROWS = [
+    "................",
+    "..HH........HH..",
+    ".HHhK......KhHH.",
+    ".HhK.KKKKKK.KhH.",
+    "..K.KBBBBBBK.K..",
+    "....KBBBBBBK....",
+    "...KKBBBBBBKK...",
+    "...KBWWBBWWBK...",
+    "...KBWEBBEWBK...",
+    "...KBBBBBBBBK...",
+    "...KbLLLLLLbK...",
+    "....KLNLLNLK....",
+    "....KLLLLLLK....",
+    ".....KLLLLK.....",
+    "......KKKK......",
+    "................",
+]
+
+
 def make_icon() -> Image.Image:
-    img = Image.new("RGBA", (400, 400), (28, 36, 58, 255))
-    d = ImageDraw.Draw(img)
-    # Sky bands and sun.
-    for y in range(0, 260):
-        t = y / 260
-        d.line((0, y, 400, y), fill=(int(40 + 90 * t), int(58 + 70 * t), int(96 + 50 * t), 255))
-    d.ellipse((262, 40, 338, 116), fill=(255, 214, 120, 255))
-    d.ellipse((274, 52, 326, 104), fill=(255, 236, 170, 255))
-    # Distant hills.
-    d.polygon([(0, 260), (110, 190), (210, 250), (310, 180), (400, 250), (400, 400), (0, 400)], fill=(52, 78, 74, 255))
-    d.polygon([(0, 300), (140, 240), (260, 300), (400, 250), (400, 400), (0, 400)], fill=(38, 60, 56, 255))
-    # Four culture roofs around a plaza.
-    roofs = [
-        (36, 246, 120, 120, (78, 138, 214)),
-        (280, 246, 120, 120, (110, 72, 44)),
-        (36, 330, 120, 90, (224, 150, 62)),
-        (280, 330, 120, 90, (186, 66, 62)),
-    ]
-    for x, y, w, h, color in roofs:
-        d.polygon([(x - 12, y + 34), (x + w // 2, y), (x + w + 12, y + 34)], fill=color, outline=(20, 22, 32, 255))
-        d.rectangle((x + 10, y + 34, x + w - 10, y + h), fill=(232, 224, 208, 255), outline=(20, 22, 32, 255))
-        d.rectangle((x + w // 2 - 10, y + h - 34, x + w // 2 + 10, y + h), fill=(74, 52, 34, 255))
-        d.rectangle((x + 22, y + 48, x + 42, y + 66), fill=(96, 150, 190, 255), outline=(20, 22, 32, 255))
-        d.rectangle((x + w - 42, y + 48, x + w - 22, y + 66), fill=(96, 150, 190, 255), outline=(20, 22, 32, 255))
-    # Central mythic creature eyes and horns.
-    d.polygon([(160, 300), (176, 214), (200, 268), (224, 214), (240, 300)], fill=(238, 196, 96, 255), outline=(20, 22, 32, 255))
-    d.ellipse((176, 280, 224, 336), fill=(54, 42, 66, 255), outline=(20, 22, 32, 255))
-    d.ellipse((186, 296, 196, 308), fill=(255, 228, 120, 255))
-    d.ellipse((204, 296, 214, 308), fill=(255, 228, 120, 255))
-    # Name band.
-    d.rectangle((0, 352, 400, 400), fill=(20, 22, 32, 255))
-    d.text((22, 366), "MYTHIC VILLAGES", fill=(246, 226, 170, 255))
+    """The guardian face at its native 16x16, on a flat background."""
+    img = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(ICON_ROWS):
+        assert len(row) == 16, row
+        for x, key in enumerate(row):
+            img.putpixel((x, y), ICON_PALETTE[key] + (255,))
     return img
 
 
@@ -269,20 +381,8 @@ def main() -> None:
     for culture, (primary, accent, stripe) in stalls.items():
         save(stall_texture(primary, accent, stripe), ASSETS, "textures", "block", f"{culture}_stall.png")
 
-    entities = {
-        "minotaur": ((112, 74, 56), (164, 118, 88), (232, 196, 90), (255, 210, 70)),
-        "fenrir": ((82, 92, 108), (140, 150, 164), (40, 46, 58), (190, 230, 255)),
-        "sphinx": ((214, 180, 110), (238, 214, 160), (60, 140, 130), (255, 220, 90)),
-        "kitsune": ((232, 220, 206), (246, 240, 232), (196, 76, 62), (86, 190, 160)),
-    }
-    for name, (body, belly, accent, eye) in entities.items():
-        save(
-            entity_texture(body, belly, accent, eye),
-            ASSETS,
-            "textures",
-            "entity",
-            f"{name}.png",
-        )
+    for name, img in entity_textures().items():
+        save(img, ASSETS, "textures", "entity", f"{name}.png")
 
     professions = {
         "hellenic": ((86, 132, 210), (232, 196, 90), (236, 200, 170)),
@@ -302,7 +402,7 @@ def main() -> None:
         )
 
     icon = make_icon()
-    save(icon, MEDIA, "icon-400.png")
+    save(icon.resize((400, 400), Image.Resampling.NEAREST), MEDIA, "icon-400.png")
     save(icon.resize((128, 128), Image.Resampling.NEAREST), ASSETS, "icon.png")
 
     # Block models, blockstates and item models.
