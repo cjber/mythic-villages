@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mythicvillages:hellenic_village",
+    "mythicvillages:norse_village",
+    "mythicvillages:egyptian_village",
+    "mythicvillages:japanese_village"
+  ]
+}

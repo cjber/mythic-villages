@@ -202,4 +202,55 @@ class ContentDataTest {
       }
     }
   }
+
+  private static Set<String> tagValues(String path) throws IOException {
+    Set<String> values = new java.util.HashSet<>();
+    for (JsonElement value : json(path).getAsJsonArray("values")) {
+      values.add(value.getAsString());
+    }
+    return values;
+  }
+
+  @Test
+  void compatibilityTagsListEveryCultureItemAndGuardian() throws IOException {
+    Set<String> coins = new java.util.HashSet<>();
+    Set<String> weapons = new java.util.HashSet<>();
+    Set<String> trophies = new java.util.HashSet<>();
+    Set<String> guardians = new java.util.HashSet<>();
+    for (Culture culture : Culture.values()) {
+      coins.add("mythicvillages:" + culture.currencyItem());
+      weapons.add("mythicvillages:" + culture.weaponItem());
+      trophies.add("mythicvillages:" + culture.trophyItem());
+      guardians.add("mythicvillages:" + culture.creatureId());
+    }
+    assertEquals(coins, tagValues("/data/mythicvillages/tags/item/coins.json"));
+    assertEquals(weapons, tagValues("/data/mythicvillages/tags/item/weapons.json"));
+    assertEquals(trophies, tagValues("/data/mythicvillages/tags/item/trophies.json"));
+    assertEquals(guardians, tagValues("/data/mythicvillages/tags/entity_type/guardians.json"));
+    Set<String> vanillaMelee = new java.util.HashSet<>();
+    vanillaMelee.addAll(tagValues("/data/minecraft/tags/item/swords.json"));
+    vanillaMelee.addAll(tagValues("/data/minecraft/tags/item/axes.json"));
+    assertEquals(weapons, vanillaMelee);
+  }
+
+  @Test
+  void villageStructureSetsUseTheConfigurablePlacementAndHaveMapTags() throws IOException {
+    JsonObject lang = json("/assets/mythicvillages/lang/en_us.json");
+    Set<String> all = new java.util.HashSet<>();
+    for (Culture culture : Culture.values()) {
+      String village = culture.villageStructureId();
+      JsonObject placement =
+          json("/data/mythicvillages/worldgen/structure_set/" + village + ".json")
+              .getAsJsonObject("placement");
+      assertEquals("mythicvillages:culture_spread", placement.get("type").getAsString());
+      assertEquals(culture.id(), placement.get("culture").getAsString());
+      assertTrue(placement.get("separation").getAsInt() < placement.get("spacing").getAsInt());
+      assertEquals(
+          Set.of("mythicvillages:" + village),
+          tagValues("/data/mythicvillages/tags/worldgen/structure/on_" + village + "_maps.json"));
+      assertTrue(lang.has("filled_map.mythicvillages." + village), "map name for " + village);
+      all.add("mythicvillages:" + village);
+    }
+    assertEquals(all, tagValues("/data/mythicvillages/tags/worldgen/structure/villages.json"));
+  }
 }

@@ -21,6 +21,16 @@ public enum Culture {
     this.creatureId = creatureId;
   }
 
+  /** The culture with this id, or null when none matches. */
+  public static Culture byId(String id) {
+    for (Culture culture : values()) {
+      if (culture.id.equals(id)) {
+        return culture;
+      }
+    }
+    return null;
+  }
+
   public String id() {
     return id;
   }

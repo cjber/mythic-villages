@@ -3,6 +3,7 @@ package dev.cjber.mythicvillages.registry;
 import com.google.common.collect.ImmutableSet;
 import dev.cjber.mythicvillages.MythicVillages;
 import dev.cjber.mythicvillages.culture.Culture;
+import dev.cjber.mythicvillages.trade.CultureMapTrade;
 import java.util.EnumMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
@@ -47,6 +48,15 @@ public final class ModProfessions {
       PROFESSIONS.put(culture, profession);
       registerTrades(culture, profession);
     }
+    // Cartographers also chart all four cultures, as their vanilla maps chart other structures.
+    TradeOfferHelper.registerVillagerOffers(
+        VillagerProfession.CARTOGRAPHER,
+        4,
+        listings -> {
+          for (Culture culture : Culture.values()) {
+            listings.add(new CultureMapTrade(culture));
+          }
+        });
   }
 
   private static void registerTrades(Culture culture, VillagerProfession profession) {
@@ -69,10 +79,13 @@ public final class ModProfessions {
     TradeOfferHelper.registerVillagerOffers(
         profession,
         2,
-        listings ->
-            listings.add((trader, random) ->
-                new MerchantOffer(
-                    new ItemCost(trophy, 1), new ItemStack(Items.EMERALD, 6), 8, 5, 0.05f)));
+        listings -> {
+          listings.add((trader, random) ->
+              new MerchantOffer(
+                  new ItemCost(trophy, 1), new ItemStack(Items.EMERALD, 6), 8, 5, 0.05f));
+          // A merchant knows the road to the next culture's village.
+          listings.add(new CultureMapTrade(CultureMapTrade.neighbour(culture)));
+        });
     TradeOfferHelper.registerVillagerOffers(
         profession,
         3,

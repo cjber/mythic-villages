@@ -43,5 +43,9 @@
   "advancements.mythicvillages.guardians.kitsune.title": "Fox of the Shrine",
   "advancements.mythicvillages.guardians.kitsune.description": "Defeat the Kitsune guarding a Japanese shrine.",
   "advancements.mythicvillages.trophies.title": "Trophy Hunter",
-  "advancements.mythicvillages.trophies.description": "Collect all four mythic trophies."
+  "advancements.mythicvillages.trophies.description": "Collect all four mythic trophies.",
+  "filled_map.mythicvillages.hellenic_village": "Hellenic Village Map",
+  "filled_map.mythicvillages.norse_village": "Norse Village Map",
+  "filled_map.mythicvillages.egyptian_village": "Egyptian Village Map",
+  "filled_map.mythicvillages.japanese_village": "Japanese Village Map"
 }

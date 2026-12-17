@@ -6,7 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
+    "type": "mythicvillages:culture_spread",
+    "culture": "japanese",
     "spacing": 32,
     "separation": 12,
     "salt": 410554

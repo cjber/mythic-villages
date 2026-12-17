@@ -1,6 +1,7 @@
 package dev.cjber.mythicvillages.gametest;
 
 import dev.cjber.mythicvillages.MythicVillages;
+import dev.cjber.mythicvillages.config.ModConfig;
 import dev.cjber.mythicvillages.culture.Culture;
 import dev.cjber.mythicvillages.entity.AbstractMythicCreature;
 import dev.cjber.mythicvillages.entity.Kitsune;
@@ -8,7 +9,10 @@ import dev.cjber.mythicvillages.registry.ModBlocks;
 import dev.cjber.mythicvillages.registry.ModEntities;
 import dev.cjber.mythicvillages.registry.ModItems;
 import dev.cjber.mythicvillages.registry.ModProfessions;
+import dev.cjber.mythicvillages.trade.CultureMapTrade;
+import dev.cjber.mythicvillages.worldgen.CulturePlacement;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,6 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -321,6 +326,131 @@ public final class VillageGameTest implements FabricGameTest {
     }
     assertTrue(coins > 0, culture + " creatures never dropped coins over 25 kills");
     assertTrue(countsMatch, "coin drops should be stacks of one to three");
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_bossbar")
+  public static void guardianBossBarTracksHealth(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+    AbstractMythicCreature guardian = ModEntities.creature(Culture.EGYPTIAN).create(level);
+    assertTrue(guardian != null, "could not create the guardian");
+    guardian.moveTo(pos.getX(), pos.getY(), pos.getZ());
+    level.addFreshEntity(guardian);
+    guardian.aiStep();
+    assertTrue(guardian.bossBar().getProgress() == 1.0f, "a fresh guardian has a full bar");
+    assertTrue(guardian.bossBar().isVisible(), "the bar is shown by default");
+    guardian.setHealth(guardian.getMaxHealth() / 2.0f);
+    guardian.aiStep();
+    assertTrue(
+        Math.abs(guardian.bossBar().getProgress() - 0.5f) < 0.01f,
+        "the bar follows the guardian's health");
+    ModConfig original = MythicVillages.config();
+    try {
+      MythicVillages.useConfig(
+          new ModConfig(
+              1.0,
+              1.0,
+              0.6,
+              1.0,
+              ModConfig.DEFAULT_LEASH_RADIUS,
+              false,
+              EnumSet.allOf(Culture.class)));
+      guardian.aiStep();
+      assertTrue(!guardian.bossBar().isVisible(), "the guardianBossBar setting hides the bar");
+    } finally {
+      MythicVillages.useConfig(original);
+    }
+    guardian.discard();
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_leash")
+  public static void guardianKeepsAndRemembersItsHome(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+    AbstractMythicCreature guardian = ModEntities.creature(Culture.NORSE).create(level);
+    assertTrue(guardian != null, "could not create the guardian");
+    guardian.moveTo(pos.getX(), pos.getY(), pos.getZ());
+    level.addFreshEntity(guardian);
+    guardian.aiStep();
+    assertTrue(pos.equals(guardian.home()), "the guardian's home is where it first stood");
+    assertTrue(guardian.hasRestriction(), "the guardian is restricted to its home");
+    assertTrue(
+        guardian.getRestrictRadius() == MythicVillages.config().guardianLeashRadius(),
+        "the leash radius comes from the config");
+    assertTrue(
+        guardian.isWithinRestriction(pos.offset(2, 0, 2)), "ground near home is inside the leash");
+    assertTrue(
+        !guardian.isWithinRestriction(pos.offset(200, 0, 0)), "far ground is outside the leash");
+
+    CompoundTag saved = guardian.saveWithoutId(new CompoundTag());
+    guardian.discard();
+    AbstractMythicCreature reloaded = ModEntities.creature(Culture.NORSE).create(level);
+    assertTrue(reloaded != null, "could not create the reloaded guardian");
+    reloaded.load(saved);
+    assertTrue(pos.equals(reloaded.home()), "the home survives a save and load");
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_placement")
+  public static void configTogglesAndSpacesVillages(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    var state = level.getChunkSource().getGeneratorState();
+    var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+    for (Culture culture : Culture.values()) {
+      var set = sets.get(MythicVillages.id(culture.villageStructureId()));
+      assertTrue(set != null, culture + " has a structure set");
+      var placement = set.placement();
+      assertTrue(placement instanceof CulturePlacement, culture + " uses the culture placement");
+      int enabled = 0;
+      for (int x = 0; x < 96; x++) {
+        for (int z = 0; z < 96; z++) {
+          if (placement.isStructureChunk(state, x, z)) {
+            enabled++;
+          }
+        }
+      }
+      assertTrue(enabled > 0, culture + " villages generate by default");
+
+      ModConfig original = MythicVillages.config();
+      try {
+        EnumSet<Culture> others = EnumSet.allOf(Culture.class);
+        others.remove(culture);
+        MythicVillages.useConfig(new ModConfig(1.0, 1.0, 0.6, 1.0, 24, true, others));
+        for (int x = 0; x < 96; x++) {
+          for (int z = 0; z < 96; z++) {
+            assertTrue(
+                !placement.isStructureChunk(state, x, z),
+                culture + " villages are switched off in the config");
+          }
+        }
+      } finally {
+        MythicVillages.useConfig(original);
+      }
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "mythicvillages_maps")
+  public static void merchantsSellMapsToTheNextCulture(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos target = helper.absolutePos(new BlockPos(40, 2, 40));
+    var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+    for (Culture culture : Culture.values()) {
+      Culture next = CultureMapTrade.neighbour(culture);
+      assertTrue(next != culture, "a merchant points to a different culture");
+      var tag = structures.getTag(CultureMapTrade.mapTag(next));
+      assertTrue(
+          tag.isPresent() && tag.get().size() == 1, next + " has a map tag with its village");
+      MerchantOffer offer = CultureMapTrade.buildOffer(level, next, target);
+      assertTrue(offer.getResult().is(Items.FILLED_MAP), "the map trade sells a filled map");
+      assertTrue(offer.getItemCostA().item().value() == Items.EMERALD, "the map costs emeralds");
+      assertTrue(
+          offer.getItemCostB().isPresent()
+              && offer.getItemCostB().get().item().value() == Items.COMPASS,
+          "the map also costs a compass");
+    }
     helper.succeed();
   }
 
