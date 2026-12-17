@@ -17,6 +17,7 @@ from typing import Any
 DATA_VERSION = 3955  # Minecraft 1.21.1
 SIZE = 17
 HEIGHT = 11
+MERCHANT_XP = (1, 10, 70)  # experience at villager levels 1, 2 and 3
 
 TAG_END = 0
 TAG_BYTE = 1
@@ -205,6 +206,10 @@ def build_village(culture_id: str, palette: dict) -> tuple[dict, list[dict]]:
                             "level": (TAG_INT, 1 + index),
                         },
                     ),
+                    # A level 1 villager with no experience and no claimed job site
+                    # resets to no profession on its first brain tick, so each
+                    # merchant starts with the experience its level requires.
+                    "Xp": (TAG_INT, MERCHANT_XP[index]),
                     "PersistenceRequired": (TAG_BYTE, 1),
                     "CustomName": (TAG_STRING, '{"text":"' + culture_id.title() + ' Merchant"}'),
                     "CustomNameVisible": (TAG_BYTE, 0),
