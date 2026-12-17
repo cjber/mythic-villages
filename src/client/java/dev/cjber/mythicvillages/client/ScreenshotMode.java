@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -150,6 +151,7 @@ public final class ScreenshotMode {
     if (stage == 0) {
       if (ticks >= 10) {
         client.options.hideGui = shot.kind != Kind.BOSS_BAR;
+        client.getTutorial().setStep(TutorialSteps.NONE);
         if (!shot.culture.equals(builtCulture)) {
           builtCulture = shot.culture;
           runSetup(
@@ -300,6 +302,21 @@ public final class ScreenshotMode {
         }
         case GUARDIAN, BOSS_BAR -> {
           runCommand(server, level, "kill @e[type=minecraft:villager]");
+          if (shot.kind == Kind.BOSS_BAR) {
+            // One guardian only, so a single bar shows; the other layout's stands within range.
+            AABB other =
+                new AABB(
+                        originX[1 - shot.layout],
+                        originY,
+                        originZ[1 - shot.layout],
+                        originX[1 - shot.layout] + 17,
+                        originY + 11,
+                        originZ[1 - shot.layout] + 17)
+                    .inflate(3.0);
+            level
+                .getEntitiesOfClass(AbstractMythicCreature.class, other)
+                .forEach(AbstractMythicCreature::discard);
+          }
           AbstractMythicCreature creature = runCloseUp(server, level, shot);
           if (creature != null && shot.kind == Kind.BOSS_BAR) {
             // A wounded guardian, so the bar shows how it follows health.
@@ -322,7 +339,8 @@ public final class ScreenshotMode {
         Locale.ROOT, "tp @a %.2f %.2f %.2f %.2f %.2f", x, y - EYE_HEIGHT, z, yaw, pitch);
   }
 
-  private static AbstractMythicCreature runCloseUp(IntegratedServer server, ServerLevel level, Shot shot) {
+  private static AbstractMythicCreature runCloseUp(
+      IntegratedServer server, ServerLevel level, Shot shot) {
     int ox = originX[shot.layout];
     int oz = originZ[shot.layout];
     AABB box = new AABB(ox, originY, oz, ox + 17, originY + 11, oz + 17).inflate(3.0);
@@ -352,9 +370,9 @@ public final class ScreenshotMode {
         server,
         level,
         look(
-            creature.getX() + dirX / length * 4.2,
+            creature.getX() + dirX / length * 3.4,
             creature.getY() + 1.0,
-            creature.getZ() + dirZ / length * 4.2,
+            creature.getZ() + dirZ / length * 3.4,
             creature.getX(),
             creature.getY() + creature.getBbHeight() * 0.55,
             creature.getZ()));
