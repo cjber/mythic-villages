@@ -37,4 +37,4 @@ Set `version` in `gradle.properties`, move the `## [Unreleased]` notes under a d
 
 ## Waivers
 
-- MOD-10: the item, block and entity sprites and the icon are drawn by `tools/generate_assets.py` rather than by hand; redrawing them is left for an art pass.
+- MOD-10: the icon is a hand-placed 16x16 pixel grid in `tools/generate_assets.py`; the item and block sprites and the guardian skins are painted face by face by that script rather than by hand, with no blur or generated imagery.
