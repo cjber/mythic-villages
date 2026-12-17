@@ -31,5 +31,17 @@
   "entity.minecraft.villager.hellenic": "Hellenic Merchant",
   "entity.minecraft.villager.norse": "Norse Merchant",
   "entity.minecraft.villager.egyptian": "Egyptian Merchant",
-  "entity.minecraft.villager.japanese": "Japanese Merchant"
+  "entity.minecraft.villager.japanese": "Japanese Merchant",
+  "advancements.mythicvillages.root.title": "Mythic Villages",
+  "advancements.mythicvillages.root.description": "Find a village built by one of four cultures.",
+  "advancements.mythicvillages.guardians.minotaur.title": "Horn and Hoof",
+  "advancements.mythicvillages.guardians.minotaur.description": "Defeat the Minotaur guarding a Hellenic shrine.",
+  "advancements.mythicvillages.guardians.fenrir.title": "Wolf of the North",
+  "advancements.mythicvillages.guardians.fenrir.description": "Defeat Fenrir guarding a Norse shrine.",
+  "advancements.mythicvillages.guardians.sphinx.title": "Riddle of the Sands",
+  "advancements.mythicvillages.guardians.sphinx.description": "Defeat the Sphinx guarding an Egyptian shrine.",
+  "advancements.mythicvillages.guardians.kitsune.title": "Fox of the Shrine",
+  "advancements.mythicvillages.guardians.kitsune.description": "Defeat the Kitsune guarding a Japanese shrine.",
+  "advancements.mythicvillages.trophies.title": "Trophy Hunter",
+  "advancements.mythicvillages.trophies.description": "Collect all four mythic trophies."
 }

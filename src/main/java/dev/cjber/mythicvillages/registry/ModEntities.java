@@ -1,6 +1,7 @@
 package dev.cjber.mythicvillages.registry;
 
 import dev.cjber.mythicvillages.MythicVillages;
+import dev.cjber.mythicvillages.config.ModConfig;
 import dev.cjber.mythicvillages.culture.Culture;
 import dev.cjber.mythicvillages.entity.AbstractMythicCreature;
 import dev.cjber.mythicvillages.entity.Fenrir;
@@ -56,10 +57,11 @@ public final class ModEntities {
   private ModEntities() {}
 
   public static void register() {
-    FabricDefaultAttributeRegistry.register(MINOTAUR, Minotaur.createAttributes());
-    FabricDefaultAttributeRegistry.register(FENRIR, Fenrir.createAttributes());
-    FabricDefaultAttributeRegistry.register(SPHINX, Sphinx.createAttributes());
-    FabricDefaultAttributeRegistry.register(KITSUNE, Kitsune.createAttributes());
+    ModConfig config = MythicVillages.config();
+    FabricDefaultAttributeRegistry.register(MINOTAUR, Minotaur.createAttributes(config));
+    FabricDefaultAttributeRegistry.register(FENRIR, Fenrir.createAttributes(config));
+    FabricDefaultAttributeRegistry.register(SPHINX, Sphinx.createAttributes(config));
+    FabricDefaultAttributeRegistry.register(KITSUNE, Kitsune.createAttributes(config));
   }
 
   public static EntityType<? extends AbstractMythicCreature> creature(Culture culture) {

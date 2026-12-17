@@ -4,6 +4,19 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Two village layouts for each culture, with the shrine on the north or south edge and lamp posts around the plaza.
+- Supply chests in both houses of every village, each using a culture loot table of local goods, coins and trinkets.
+- Crafting recipes for every culture's stall block and weapon.
+- Advancements for defeating each culture's guardian and a Trophy Hunter challenge for collecting all four trophies.
+- Config file at `config/mythicvillages.json` for guardian health, guardian damage and coin drop chance.
+- Village merchants and guardians now use translated names.
+
+### Fixed
+
+- Village supply chests sit on the house floor instead of sunk into it.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
@@ -12,7 +25,3 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - A merchant profession per culture with stall points of interest and trades for its coin, weapon and trophy.
 - Four mythic creatures (Minotaur, Fenrir, Sphinx, Kitsune) with distinct stats and behaviour, trophy drops, spawn eggs and models.
 - Custom items tied to each culture: coin, weapon, trophy, and stall block.
-
-## [0.1.0] - 2026-12-15
-
-Initial release.

@@ -1,0 +1,12 @@
+{
+  "name": "Mythic Villages",
+  "summary": "Four cultural villages with their own merchants, coins, weapons, supply chests and mythic guardians.",
+  "categories": [
+    "Adventure and RPG",
+    "Mobs",
+    "World Gen"
+  ],
+  "gameVersions": [
+    "1.21.1"
+  ]
+}

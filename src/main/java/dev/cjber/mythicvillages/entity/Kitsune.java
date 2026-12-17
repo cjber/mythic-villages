@@ -1,5 +1,6 @@
 package dev.cjber.mythicvillages.entity;
 
+import dev.cjber.mythicvillages.config.ModConfig;
 import dev.cjber.mythicvillages.culture.Culture;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -14,10 +15,10 @@ public class Kitsune extends AbstractMythicCreature {
     super(entityType, level);
   }
 
-  public static AttributeSupplier.Builder createAttributes() {
+  public static AttributeSupplier.Builder createAttributes(ModConfig config) {
     return Monster.createMonsterAttributes()
-        .add(Attributes.MAX_HEALTH, 40.0)
-        .add(Attributes.ATTACK_DAMAGE, 6.0)
+        .add(Attributes.MAX_HEALTH, config.scaledHealth(40.0f))
+        .add(Attributes.ATTACK_DAMAGE, config.scaledDamage(6.0))
         .add(Attributes.MOVEMENT_SPEED, 0.34)
         .add(Attributes.FOLLOW_RANGE, 24.0);
   }
@@ -30,10 +31,7 @@ public class Kitsune extends AbstractMythicCreature {
   @Override
   public boolean hurt(DamageSource source, float amount) {
     boolean damaged = super.hurt(source, amount);
-    if (damaged
-        && !this.level().isClientSide
-        && source.getEntity() != null
-        && this.getRandom().nextFloat() < 0.35f) {
+    if (damaged && !this.level().isClientSide && this.getRandom().nextFloat() < 0.35f) {
       double x = this.getX() + (this.getRandom().nextDouble() - 0.5) * 12.0;
       double z = this.getZ() + (this.getRandom().nextDouble() - 0.5) * 12.0;
       this.randomTeleport(x, this.getY(), z, true);

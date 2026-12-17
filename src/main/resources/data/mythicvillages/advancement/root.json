@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "started": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
+    "description": {
+      "translate": "advancements.mythicvillages.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "mythicvillages:drachma"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.mythicvillages.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "started"
+    ]
+  ]
+}

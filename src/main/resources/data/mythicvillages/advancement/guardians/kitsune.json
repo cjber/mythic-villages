@@ -1,0 +1,40 @@
+{
+  "parent": "mythicvillages:root",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mythicvillages:kitsune"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.mythicvillages.guardians.kitsune.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "mythicvillages:kitsune_tail"
+    },
+    "title": {
+      "translate": "advancements.mythicvillages.guardians.kitsune.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}
