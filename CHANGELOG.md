@@ -6,8 +6,9 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Added
 
-- Two village layouts for each culture, with the shrine on the north or south edge and lamp posts around the plaza.
-- Supply chests in both houses of every village, each using a culture loot table of local goods, coins and trinkets.
+- Culture specific jigsaw villages with two layouts per culture and several building types in different sizes, with streets and buildings that follow the terrain: a Hellenic columned temple, agora and stoa, a Norse mead hall, longhouse and palisade, an Egyptian obelisk courtyard and flat roofed mud brick homes, and a Japanese pagoda, torii gate and engawa houses.
+- Supply chests in village buildings, each using a culture loot table of local goods, coins and trinkets.
+- New guardian models and pixel art textures for the Minotaur, Fenrir, Sphinx and Kitsune.
 - Crafting recipes for every culture's stall block and weapon.
 - Advancements for defeating each culture's guardian and a Trophy Hunter challenge for collecting all four trophies.
 - Config file at `config/mythicvillages.json` for guardian health, guardian damage and coin drop chance.

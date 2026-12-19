@@ -21,7 +21,7 @@ public final class ModEntities {
           BuiltInRegistries.ENTITY_TYPE,
           MythicVillages.id("minotaur"),
           EntityType.Builder.of(Minotaur::new, MobCategory.MONSTER)
-              .sized(0.9f, 2.2f)
+              .sized(1.3f, 2.6f)
               .clientTrackingRange(8)
               .build(MythicVillages.id("minotaur").toString()));
 
@@ -30,7 +30,7 @@ public final class ModEntities {
           BuiltInRegistries.ENTITY_TYPE,
           MythicVillages.id("fenrir"),
           EntityType.Builder.of(Fenrir::new, MobCategory.MONSTER)
-              .sized(1.0f, 1.3f)
+              .sized(1.3f, 1.7f)
               .fireImmune()
               .clientTrackingRange(8)
               .build(MythicVillages.id("fenrir").toString()));
@@ -40,7 +40,7 @@ public final class ModEntities {
           BuiltInRegistries.ENTITY_TYPE,
           MythicVillages.id("sphinx"),
           EntityType.Builder.of(Sphinx::new, MobCategory.MONSTER)
-              .sized(1.2f, 1.5f)
+              .sized(1.6f, 1.9f)
               .clientTrackingRange(8)
               .build(MythicVillages.id("sphinx").toString()));
 
@@ -49,7 +49,7 @@ public final class ModEntities {
           BuiltInRegistries.ENTITY_TYPE,
           MythicVillages.id("kitsune"),
           EntityType.Builder.of(Kitsune::new, MobCategory.MONSTER)
-              .sized(0.7f, 0.8f)
+              .sized(0.9f, 1.2f)
               .fireImmune()
               .clientTrackingRange(8)
               .build(MythicVillages.id("kitsune").toString()));

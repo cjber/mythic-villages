@@ -8,7 +8,7 @@ Mythic Villages is a Fabric mod for Minecraft 1.21.1 (Java 21) that adds cultura
 ./gradlew spotlessApply                  # format Java sources
 ./gradlew spotlessCheck build runGametest # gate: format, compile with -Xlint:all -Werror, unit tests, gametests, jar in build/libs
 ./gradlew runClient                      # the game with the mod loaded
-scripts/capture.sh                       # rebuild docs/screenshots on Xvfb with a local flat world
+scripts/capture.sh                       # rebuild docs/screenshots on Xvfb in natural biomes
 python3 tools/generate_structures.py     # regenerate village templates
 python3 tools/generate_assets.py         # regenerate textures, models and icon
 ```

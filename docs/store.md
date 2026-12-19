@@ -1,10 +1,10 @@
 # Mythic Villages
 
-Mythic Villages adds four villages inspired by real-world cultures to Minecraft 1.21.1. Each culture has its own architecture, merchants, coin, weapon, trophy and mythic guardian.
+Mythic Villages adds four villages inspired by real-world cultures to Minecraft 1.21.1. Each culture has its own village layout, buildings, merchants, coin, weapon, trophy and mythic guardian.
 
-![Hellenic villages in both layouts](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-layouts.png)
+![Hellenic village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-village.png)
 
-A Hellenic village with its market stall, houses and Minotaur guardian.
+A Hellenic village with its columned temple, paved agora, market stall, side houses and Minotaur guardian on natural plains terrain.
 
 ## Cultures
 
@@ -17,7 +17,14 @@ A Hellenic village with its market stall, houses and Minotaur guardian.
 
 ## Villages and traders
 
-Every village has a paved plaza, two houses, an open market stall, lamp posts and a roofed shrine. Each culture has two village layouts. Three merchants spawn with the culture's profession and use the culture's stall as their workstation. Each house holds a supply chest with local goods and a chance of the culture's coin or trinket.
+Each culture has two village layouts built from its own start piece, terrain matching streets and several building types in different sizes. The streets and buildings follow the terrain as a jigsaw village generates.
+
+- Hellenic: a blue roofed temple with a columned porch, a paved agora with a market stall, white houses and a colonnaded stoa.
+- Norse: a steep roofed timber mead hall, a turf roofed longhouse and cabins inside a log palisade, with a campfire in the plaza.
+- Egyptian: a walled courtyard with a striped obelisk and pylon gate, flat roofed mud brick homes with parapets, rooftop awnings and orange trimmed stalls.
+- Japanese: a three tier pagoda, a red torii gate, engawa houses with wooden verandas and deep slate tile roofs, and cherry trees.
+
+Three merchants spawn near the market stall with the culture's profession and use the culture's stall as their workstation. The guardian stands on a plinth in the center. Buildings hold supply chests with local goods and a chance of the culture's coin or trinket.
 
 - Level 1 merchants buy 4 coins for an emerald and sell the culture's weapon for 9 emeralds.
 - Level 2 merchants buy the culture's guardian trophy for 6 emeralds.
@@ -27,7 +34,7 @@ You can craft a stall from four planks and one of its culture's coins. Each weap
 
 ## Mythic guardians
 
-Each guardian is hostile, stays near its shrine and drops its trophy. It also has a chance to drop 1 to 3 of its culture's coins. Spawn eggs are in the Mythic Villages creative tab.
+Each guardian has its own model and texture, is hostile, stays near its village center and drops its trophy. It also has a chance to drop 1 to 3 of its culture's coins. Spawn eggs are in the Mythic Villages creative tab.
 
 - Minotaur: slow, tough and armoured.
 - Fenrir: fast and immune to fire.
@@ -50,35 +57,26 @@ Minecraft 1.21.1 Java Edition with Fabric Loader 0.20.1 or later and Fabric API.
 
 ## Screenshots
 
-![Hellenic village layouts](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-layouts.png)
+![Hellenic village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-village.png)
 
-Hellenic villages in both layouts, shrine at the north edge on the left and the south edge on the right.
+A Hellenic village with its columned temple, paved agora, market stall, side houses and Minotaur guardian on natural plains terrain.
 
-![Minotaur guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/hellenic-guardian.png)
+![Minotaur guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/minotaur-guardian.png)
 
-The Minotaur standing on the Hellenic shrine plinth.
+The Minotaur guardian on its stone plinth in front of the Hellenic temple.
 
-![Norse village layouts](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/norse-layouts.png)
+![Norse village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/norse-village.png)
 
-Norse villages in both layouts, with spruce halls and stone paths.
+A Norse village with its timber mead hall, turf roofed longhouse, log palisade, campfire and stone paths on natural taiga terrain.
 
-![Fenrir guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/norse-guardian.png)
+![Egyptian village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/egyptian-village.png)
 
-Fenrir guarding the Norse shrine.
+An Egyptian village with its walled obelisk courtyard, pylon gate, flat roofed mud brick homes and orange awnings on natural desert terrain.
 
-![Norse supply chest](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/norse-supply-chest.png)
+![Japanese village](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/japanese-village.png)
 
-A supply chest on the floor of a Norse house.
+A Japanese village with its three tier pagoda, red torii gate, engawa houses and cherry trees on natural cherry grove terrain.
 
-![Egyptian village layouts](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/egyptian-layouts.png)
+![Kitsune guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/kitsune-guardian.png)
 
-Egyptian villages in both layouts, with sandstone walls and orange awnings.
-
-![Sphinx guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/egyptian-guardian.png)
-
-The Sphinx on its gold plinth in the Egyptian shrine.
-
-![Kitsune guardian](https://raw.githubusercontent.com/cjber/mythic-villages/main/docs/screenshots/japanese-guardian.png)
-
-The Kitsune guarding the Japanese shrine.
-
+The Kitsune guardian on its plinth in front of the Japanese pagoda, with its nine tails spread behind it.

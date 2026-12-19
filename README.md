@@ -2,14 +2,14 @@
 
 # Mythic Villages
 
-Mythic Villages adds four villages inspired by real-world cultures to Minecraft 1.21.1. Find one in its biome, trade with its merchants and defeat the mythic creature guarding its shrine.
+Mythic Villages adds four villages inspired by real-world cultures to Minecraft 1.21.1. Each culture builds its own village layout with distinct buildings, traders, coin, weapon, supply chests and mythic guardian. Find one in its biome, trade with its merchants and defeat the mythic creature guarding its center.
 
 [![CI](https://github.com/cjber/mythic-villages/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mythic-villages/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/mythic-villages)](https://github.com/cjber/mythic-villages/releases)
 
-![Hellenic villages in both layouts](docs/screenshots/hellenic-layouts.png)
+![Hellenic village](docs/screenshots/hellenic-village.png)
 
-A Hellenic village with its paved plaza, market stall, houses and Minotaur guardian.
+A Hellenic village with its columned temple, paved agora, market stall, side houses and Minotaur guardian on natural plains terrain.
 
 ## Install
 
@@ -28,7 +28,14 @@ New chunks generate villages in matching biomes. In an existing world, place one
 
 ## Villages
 
-Each village is 17 by 17 blocks and has a paved plaza, two houses, a roofed market stall, lamp posts and a roofed shrine where its guardian stands. Every culture has two layouts: the shrine sits on the north edge in one and on the south edge in the other. Each house contains a supply chest with local goods and a chance of the culture's coin or trinket.
+Each culture has two village layouts built from its own start piece, terrain matching streets and a pool of several building types in different sizes. The streets and attached buildings follow the terrain as a jigsaw village generates.
+
+- Hellenic: a blue roofed temple with a columned porch, a paved agora with a market stall, white houses and a colonnaded stoa.
+- Norse: a steep roofed timber mead hall, a turf roofed longhouse and cabins inside a log palisade, with a campfire in the plaza.
+- Egyptian: a walled courtyard with a striped obelisk and pylon gate, flat roofed mud brick homes with parapets, rooftop awnings and orange trimmed stalls.
+- Japanese: a three tier pagoda, a red torii gate, engawa houses with wooden verandas and deep slate tile roofs, and cherry trees.
+
+Each village has three merchants around its market stall and its guardian on a plinth in the center. Buildings contain supply chests with local goods and a chance of the culture's coin or trinket.
 
 ## Trades and recipes
 
@@ -42,7 +49,7 @@ You can also craft the stall blocks and weapons away from a village. A stall tak
 
 ## Mythic creatures
 
-Each culture's creature is hostile, stays near its village and drops its trophy when defeated. It also has a 60% chance to drop 1 to 3 of the culture's coins. Spawn eggs are in the Mythic Villages creative tab.
+Each culture's creature has its own model and texture, is hostile, stays near its village and drops its trophy when defeated. It also has a 60% chance to drop 1 to 3 of the culture's coins. Spawn eggs are in the Mythic Villages creative tab.
 
 - Minotaur: slow, tough and armoured, with 60 health and 6 armour.
 - Fenrir: fast, with 45 health, and immune to fire.
@@ -69,37 +76,29 @@ Works in singleplayer and on dedicated Fabric servers. Install the mod on both t
 
 ## Screenshots
 
-![Hellenic village layouts](docs/screenshots/hellenic-layouts.png)
+![Hellenic village](docs/screenshots/hellenic-village.png)
 
-Hellenic villages in both layouts, shrine at the north edge on the left and the south edge on the right.
+A Hellenic village with its columned temple, paved agora, market stall, side houses and Minotaur guardian on natural plains terrain.
 
-![Minotaur guardian](docs/screenshots/hellenic-guardian.png)
+![Minotaur guardian](docs/screenshots/minotaur-guardian.png)
 
-The Minotaur standing on the Hellenic shrine plinth.
+The Minotaur guardian on its stone plinth in front of the Hellenic temple.
 
-![Norse village layouts](docs/screenshots/norse-layouts.png)
+![Norse village](docs/screenshots/norse-village.png)
 
-Norse villages in both layouts, with spruce halls and stone paths.
+A Norse village with its timber mead hall, turf roofed longhouse, log palisade, campfire and stone paths on natural taiga terrain.
 
-![Fenrir guardian](docs/screenshots/norse-guardian.png)
+![Egyptian village](docs/screenshots/egyptian-village.png)
 
-Fenrir guarding the Norse shrine.
+An Egyptian village with its walled obelisk courtyard, pylon gate, flat roofed mud brick homes and orange awnings on natural desert terrain.
 
-![Norse supply chest](docs/screenshots/norse-supply-chest.png)
+![Japanese village](docs/screenshots/japanese-village.png)
 
-A supply chest on the floor of a Norse house.
+A Japanese village with its three tier pagoda, red torii gate, engawa houses and cherry trees on natural cherry grove terrain.
 
-![Egyptian village layouts](docs/screenshots/egyptian-layouts.png)
+![Kitsune guardian](docs/screenshots/kitsune-guardian.png)
 
-Egyptian villages in both layouts, with sandstone walls and orange awnings.
-
-![Sphinx guardian](docs/screenshots/egyptian-guardian.png)
-
-The Sphinx on its gold plinth in the Egyptian shrine.
-
-![Kitsune guardian](docs/screenshots/japanese-guardian.png)
-
-The Kitsune guarding the Japanese shrine.
+The Kitsune guardian on its plinth in front of the Japanese pagoda, with its nine tails spread behind it.
 
 ## Development
 

@@ -103,6 +103,44 @@ class ContentDataTest {
   }
 
   @Test
+  void everyVillagePoolReferencesValidTemplates() throws IOException {
+    for (Culture culture : Culture.values()) {
+      JsonObject streets =
+          json(
+              "/data/mythicvillages/worldgen/template_pool/"
+                  + culture.villageStructureId()
+                  + "/streets.json");
+      JsonArray streetElements = streets.getAsJsonArray("elements");
+      assertNotNull(streetElements, "streets pool has no elements");
+      assertTrue(streetElements.size() >= 3, culture + " should have several street pieces");
+      JsonObject houses =
+          json(
+              "/data/mythicvillages/worldgen/template_pool/"
+                  + culture.villageStructureId()
+                  + "/houses.json");
+      JsonArray houseElements = houses.getAsJsonArray("elements");
+      assertNotNull(houseElements, "houses pool has no elements");
+      assertTrue(houseElements.size() >= 3, culture + " should have several building types");
+      for (JsonArray elements : List.of(streetElements, houseElements)) {
+        for (JsonElement element : elements) {
+          String location =
+              element.getAsJsonObject().getAsJsonObject("element").get("location").getAsString();
+          assertTrue(
+              location.startsWith("mythicvillages:" + culture.villageStructureId() + "/"),
+              culture + " pool references another culture: " + location);
+          String path = location.substring(location.indexOf(':') + 1);
+          try (InputStream stream = resource("/data/mythicvillages/structure/" + path + ".nbt")) {
+            byte[] bytes = stream.readAllBytes();
+            assertTrue(bytes.length > 100, "empty village piece " + path);
+            assertEquals(0x1f, bytes[0] & 0xff, "village piece is not gzipped: " + path);
+            assertEquals(0x8b, bytes[1] & 0xff, "village piece is not gzipped: " + path);
+          }
+        }
+      }
+    }
+  }
+
+  @Test
   void everyCultureHasAChestLootTableAndItemRecipes() throws IOException {
     for (Culture culture : Culture.values()) {
       JsonObject loot = json("/data/mythicvillages/loot_table/chests/" + culture.id() + ".json");
