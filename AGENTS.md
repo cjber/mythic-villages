@@ -13,7 +13,7 @@ Mythic Villages is a Fabric mod for Minecraft 1.21.1 (Java 21) that adds cultura
 
 ## Release
 
-Set `version` in `gradle.properties`, move the `## [Unreleased]` notes under a dated `## [x.y.z]` heading in CHANGELOG.md, merge, then push a signed tag: `git tag -s vx.y.z -m vx.y.z && git push origin vx.y.z`. `release.yml` builds the jar, publishes the GitHub release and uploads to CurseForge with `mc-publish`. The CurseForge project id is a TODO in `release.yml`; the description is `docs/curseforge.md`, pasted by hand in Markdown mode after it changes.
+Set `version` in `gradle.properties`, move the `## [Unreleased]` notes under a dated `## [x.y.z]` heading in CHANGELOG.md, merge, then push a signed tag: `git tag -s vx.y.z -m vx.y.z && git push origin vx.y.z`. `release.yml` builds the jar, publishes the GitHub release and uploads to CurseForge with `mc-publish`. The description is `docs/curseforge.md`, pasted by hand in Markdown mode after it changes.
 
 ## Conventions
 
@@ -25,3 +25,5 @@ Set `version` in `gradle.properties`, move the `## [Unreleased]` notes under a d
 ## Standards
 
 - `repo-standards`: the RS-* requirements every cjber repo meets; its `audit.py` checks this repo.
+- `game-mod`: the MOD-* requirements every cjber game mod meets.
+- `minecraft-mod`: Fabric commands, gametests, CI and release for Minecraft mods.
